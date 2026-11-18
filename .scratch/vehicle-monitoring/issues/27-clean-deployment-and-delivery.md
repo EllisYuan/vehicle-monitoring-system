@@ -1,6 +1,6 @@
 # 27: 空环境部署与最终交付验收
 
-Status: open
+Status: claimed
 Labels: ready-for-agent
 Type: task
 Blocked by: 19, 20, 21, 23, 24, 25, 26
@@ -41,4 +41,36 @@ Blocked by: 19, 20, 21, 23, 24, 25, 26
 
 ## Answer
 
-尚未实施；AC34 未执行；AC01-33 全量回归未执行。
+**Phase A 已完成（2026-11-18），Phase B 未执行；本票保持 `claimed`，不得判 AC34 或 AC01-33 通过。**
+
+Phase A 交付：
+
+- **部署产物**：根 `docker-compose.yml`（mysql:8.4.7、redis:8.4.0、server、web；命名卷、healthcheck、`depends_on`、固定镜像版本、环境变量从 `.env` 注入）、`server/Dockerfile`（多阶段 Maven 3.9.9 → JRE 21，非 root，暴露 8080/9000）、`web/Dockerfile`（Node 24.11.1 + Nginx 1.27.4）、`web/nginx.conf`（SPA、`/api` 与 `/ws` upgrade 反向代理）、`.dockerignore`、`.env.example` 增补。
+- **seed 命令**：`docker compose run --rm server seed` → `DemoSeedService`/`DemoSeedRunner`，非 Web 模式运行后自动退出；固定前缀 `DEMO-FLEET`、`DEMO-A001..003`、`DEMO-D001..003`，终端号因 `ck_terminal_no` 的 20 位数字约束使用 `99000000000000000001..003`；可重复执行，已存在记录不改写，冲突不改写并以退出码 2 报告；不写 `flyway_schema_history`、不新增/修改 migration、不创建账号。
+- **version 命令**：`docker compose run --rm --no-deps server version` → `VersionCommand` 读取构建期 `version.properties`，输出 application.version / build.time / git.commit；不启动 Spring、不连接 MySQL/Redis、不输出凭证。`GIT_COMMIT` 由 compose 构建参数注入，缺省 `unknown`。
+- **代理感知限速修复**：新增 `ClientAddressProperties`/`ClientAddressResolver`，`AuthController` 登录限速 key 与审计 `sourceIp` 共用同一解析值。默认不信任任何转发头；只有直接来源命中受信代理（地址/CIDR 列表 + 开关）时才读取 `X-Forwarded-For`/`X-Real-IP`；多级代理从右向左跳过受信跳；非法头回退；非受信来源伪造头一律忽略。compose 只信任 web 容器静态地址 `172.28.0.10/32`，Nginx 以 `$remote_addr` 覆盖 XFF。既有测试未改动、未放宽。
+- **TCP 绑定地址**：`vms.access.bind-address`（默认 `127.0.0.1`），compose 设 `0.0.0.0` 以暴露 9000；既有测试仍用 `tcpPort=0` 与回环地址。
+- **文档与汇总**：`docs/deploy/部署说明.md`（Docker/端口/磁盘/内存/账户/key 前置、首次部署、seed/version、启停与持久化、升级与回滚、备份恢复、故障排查、`.env` 不入库、无默认密码）；根 `README.md` 更新当前工程与运行入口，未写“已通过”；`evidence/27-verification.md` 含 AC01-34 汇总骨架（状态列全部“未执行（Phase B）”，只引用已存在的 `NN-verification.md`）及报警后轨迹点、司机历史、权限矩阵三项补充复验步骤。
+
+Phase A 实际执行（非部署验证）：
+
+- 全局锁内 `mvnw.cmd -B -f <worktree>/pom.xml -DskipTests package`：BUILD SUCCESS（四模块），日志 `evidence/27-build.log`。
+- 全局锁内纯 JUnit：`ClientAddressResolverTest` 13 项 + `DeploymentCommandTest` 3 项，`Tests run: 16, Failures: 0, Errors: 0, Skipped: 0`，日志 `evidence/27-unit-tests.log`；未启动 Spring、MySQL、Redis 或容器。
+- `VersionCommand` 以 `PropertiesLauncher` 从 jar 运行，退出码 0，输出见 `evidence/27-version-command.log`。
+- `docker compose --env-file .env.example -f docker-compose.yml config` 静态解析成功，见 `evidence/27-compose-config.log`（仅客户端解析，未 `build`/`up`）。
+
+Phase B 待执行：
+
+1. 在全新 Linux 单机按部署说明拉取/构建镜像（记录 digest），空库执行 migration，首次管理员登录，日志凭证扫描。
+2. 容器内执行 version 与 seed（首次 + 重复），核对演示档案与重复语义。
+3. 运行 `simulator/scenarios/demo-seed.conf` 完成端到端 TCP/HTTP/WS 场景。
+4. 验证启停/重启后 MySQL 与 Redis 命名卷数据保留；升级与回滚、备份恢复各演练一次。
+5. 两个真实来源经 Nginx 验证限速不串桶；直接访问 8080 伪造 `X-Forwarded-For` 被忽略。
+6. 执行 AC01-33 全量回归并回填 `27-verification.md` 状态、命令、环境与证据；完成报警后轨迹点、司机历史、权限矩阵补充复验。
+
+未执行原因：
+
+- **全新 Linux 单机**：Phase A 严禁启动任何容器或服务（避免污染并行性能测量的 p95），且当前仅有同一物理机上的 WSL2/Docker Desktop，不能冒充干净独立主机；`docker compose up`、`docker build`、Testcontainers、Spring Boot 均未执行。
+- **AC30 真实底图**：ticket 26 仍 blocked，缺用户真实天地图 key 与部署网络；未以占位图层判通过。
+- **AC32 / AC31 等**：分别依赖 ticket 24 的验收状态与 ticket 22 的可重复性结论，本票不预填。
+- 未修改 `spec.md`、其他 ticket、`docs/design/系统设计方案.md`；未新增或修改 migration；未提交真实凭证/key/token。

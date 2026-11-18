@@ -45,6 +45,19 @@ sa-token:
     timeout: 5s
 
 vms:
+  access:
+    # JT/T 808 TCP listener；容器内需要对外提供服务时显式改为 0.0.0.0
+    tcp-port: ${VMS_TCP_PORT:9000}
+    bind-address: ${VMS_TCP_BIND_ADDRESS:127.0.0.1}
+  seed:
+    # 仅由 seed 命令以 --vms.seed.demo=true 开启；与 migration、正常启动分离
+    demo: ${VMS_SEED_DEMO:false}
+  security:
+    client-address:
+      # 默认不信任任何转发头；只有直接来源命中受信代理时才读取客户端地址
+      trust-forwarded-headers: ${VMS_TRUST_FORWARDED_HEADERS:false}
+      # 逗号分隔的地址或 CIDR，例如 172.28.0.10/32
+      trusted-proxies: ${VMS_TRUSTED_PROXIES:}
   alarm:
     # 离线扫描间隔与启动宽限；宽限避免应用重启造成批量误报
     offline-scan-interval-ms: 10000
