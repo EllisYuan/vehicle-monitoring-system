@@ -5,6 +5,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 /**
  * 解析登录限速与审计使用的客户端地址。
@@ -17,6 +18,7 @@ import java.util.List;
  * 全部跳都是受信代理时取最左侧地址。任何一跳格式非法即放弃该头并回退，避免把不可信内容
  * 当作客户端地址。
  */
+@Component
 public final class ClientAddressResolver {
 
     static final String FORWARDED_FOR = "X-Forwarded-For";
