@@ -60,7 +60,7 @@ public class TerminalTcpServer implements TerminalAccessPort, SmartLifecycle {
                             channel.pipeline().addLast("terminalAccess", new TerminalFrameHandler(access, positions, commandListener.getIfAvailable()));
                         }
                     })
-                    .bind(new InetSocketAddress("127.0.0.1", properties.getTcpPort()))
+                    .bind(new InetSocketAddress(properties.getBindAddress(), properties.getTcpPort()))
                     .syncUninterruptibly()
                     .channel();
             boundPort = ((InetSocketAddress) serverChannel.localAddress()).getPort();

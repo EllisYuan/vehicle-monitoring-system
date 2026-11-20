@@ -8,14 +8,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
  * 初始管理员只从部署配置一次性建立；既有账号永不因重启或配置变化被改写。
+ * seed 命令不建立账号，因此在该模式下跳过本启动器。
  */
 @Component
+@ConditionalOnProperty(name = "vms.seed.demo", havingValue = "false", matchIfMissing = true)
 public class AdminBootstrapper implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrapper.class);
