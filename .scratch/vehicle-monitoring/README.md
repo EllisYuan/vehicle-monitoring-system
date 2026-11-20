@@ -4,13 +4,13 @@
 
 所有任务初始为 `Status: open`、`Labels: ready-for-agent`。标签表示任务定义可领取，不表示依赖已完成；领取前检查全部 `Blocked by` 指向任务均为 `resolved`。执行时按仓库规则改为 `claimed`，记录实际结果后再 `resolved`；外部条件未满足时标 `blocked` 并说明原因。
 
-当前进度（2026-11-20，集成分支 `integration/tickets-08-27`）：01—13、15—23、25 已合入并 `resolved`；14 已完成补验并 `resolved`（[六个位的出处](evidence/14-jt808-alarm-bits.md)、[最终回归](evidence/14-followup-final.log)）；22 已完成第二轮、跨运行比对、真实 MySQL 核对与指令单场景并 `resolved`（[补验记录](evidence/22-verification.md#10-2026-11-20-补验第二轮跨运行比对与-mysql-核对)）。24 状态 `blocked`（100 终端性能验收未完成；宿主物理内存不足，用户选择暂不重跑）。26 已有用户配置的真实 key，开发环境真实底图、已知点瓦片与 attribution 已验证（[补验记录](evidence/26-verification.md#7-2026-11-20-真实-key-开发环境验证)），但账户额度/条款与部署网络未验证，保持 `blocked`。27 已完成部署产物（Phase A，[验证记录](evidence/27-verification.md)）并合入集成分支，空 Linux 单机部署与 AC01-33 全量回归未执行（用户提出用 Docker 方式，待确认环境边界）。各票的验收证据与已知缺口见对应 issue 的 Answer 与 [evidence](evidence/) 目录；blocked 项不按完成计。
+当前进度（2026-11-20，集成分支 `integration/tickets-08-27`）：01—13、15—23、25 已合入并 `resolved`；14 已完成补验并 `resolved`（[六个位的出处](evidence/14-jt808-alarm-bits.md)、[最终回归](evidence/14-followup-final.log)）；22 已完成第二轮、跨运行比对、真实 MySQL 核对与指令单场景并 `resolved`（[补验记录](evidence/22-verification.md#10-2026-11-20-补验第二轮跨运行比对与-mysql-核对)）。24 状态 `blocked`（100 终端性能验收未完成；宿主物理内存不足，用户选择暂不重跑）。26 已有用户配置的真实 key，开发环境真实底图、已知点瓦片与 attribution 已验证（[补验记录](evidence/26-verification.md#7-2026-11-20-真实-key-开发环境验证)），但账户额度/条款与部署网络未验证，保持 `blocked`。27 已合入部署产物，并在本机 Docker Desktop 空卷完成 migration/seed/version/端到端/重启持久化/浏览器页面验证，修复了 WS 握手 403 与 Docker 网段冲突（[Phase B 记录](evidence/27-verification.md#7-2026-11-20-phase-b本机-docker-desktop-空环境部署)）；独立 Linux 单机、真实底图部署网络、AC01-33 全量回归未执行，保持 `blocked`。各票的验收证据与已知缺口见对应 issue 的 Answer 与 [evidence](evidence/) 目录；blocked 项不按完成计。
 
 `main` 基线回归已执行：`mvnw.cmd -B "-Dvms.browser-tests=true" test` 得 `Tests run: 58, Failures: 0, Errors: 0, Skipped: 0`、BUILD SUCCESS，BrowserFlowTest 内 14 个 Chromium 场景全部通过，结束后无 Testcontainers/Ryuk 残留（[日志](evidence/baseline-main-test.log)）。环境前置：Docker Desktop 需运行、Playwright Chromium 需为 1.58.1 对应的 1208 构建。
 
 04 合入前最终回归：`Tests run: 71, Failures: 0, Errors: 0, Skipped: 0`、BUILD SUCCESS，Playwright 16 项通过。
 
-下一步：24 待宿主物理内存满足（≥1.5 GB）后重跑两轮 100 终端性能验收；26 待账户额度/条款确认，并在 27 的部署网络中复验底图；27 Phase B 待确认 Docker 验收环境边界后执行。
+下一步：24 待宿主物理内存满足（≥1.5 GB）后重跑两轮 100 终端性能验收；26 待账户额度/条款确认，并在 27 的部署网络复验底图；27 待独立 Linux 单机与 AC01-33 全量回归；22/26/27 的补验均已留证，blocked 项不按完成计。
 
 ## 任务索引
 

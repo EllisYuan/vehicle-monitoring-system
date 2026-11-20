@@ -1,0 +1,61 @@
+=== compose build 2026-11-20T09:29:03Z ===
+ Image vms-web Building 
+ Image vms-server Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.56kB 0.0s done
+#1 DONE 0.0s
+
+#2 [web internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 1.26kB 0.0s done
+#2 DONE 0.1s
+
+#3 [server internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.00kB done
+#3 DONE 0.1s
+
+#4 [server internal] load metadata for docker.io/library/eclipse-temurin:21.0.9_10-jre-jammy
+#4 ...
+
+#5 [web internal] load metadata for docker.io/library/nginx:1.27.4-alpine
+#5 ...
+
+#6 [web internal] load metadata for docker.io/library/node:24.11.1-alpine
+#6 ...
+
+#7 [server internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#7 ERROR: failed to authorize: failed to fetch anonymous token: Get "https://auth.docker.io/token?scope=repository%3Alibrary%2Fmaven%3Apull&service=registry.docker.io": dial tcp 104.244.46.63:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#6 [web internal] load metadata for docker.io/library/node:24.11.1-alpine
+#6 ERROR: failed to authorize: failed to fetch anonymous token: Get "https://auth.docker.io/token?scope=repository%3Alibrary%2Fnode%3Apull&service=registry.docker.io": dial tcp 104.244.46.63:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#5 [web internal] load metadata for docker.io/library/nginx:1.27.4-alpine
+#5 ERROR: failed to authorize: failed to fetch anonymous token: Get "https://auth.docker.io/token?scope=repository%3Alibrary%2Fnginx%3Apull&service=registry.docker.io": dial tcp 104.244.46.63:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+#4 [server internal] load metadata for docker.io/library/eclipse-temurin:21.0.9_10-jre-jammy
+#4 CANCELED
+------
+ > [web internal] load metadata for docker.io/library/nginx:1.27.4-alpine:
+------
+------
+ > [web internal] load metadata for docker.io/library/node:24.11.1-alpine:
+------
+------
+ > [server internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21:
+------
+Dockerfile:2
+
+--------------------
+
+   1 |     # Node 构建阶段版本固定；pnpm 版本与仓库 pnpm-lock.yaml 对齐
+
+   2 | >>> FROM node:24.11.1-alpine AS build
+
+   3 |     
+
+   4 |     WORKDIR /workspace
+
+--------------------
+
+target web: failed to solve: failed to fetch anonymous token: Get "https://auth.docker.io/token?scope=repository%3Alibrary%2Fnode%3Apull&service=registry.docker.io": dial tcp 104.244.46.63:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+

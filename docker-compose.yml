@@ -118,13 +118,14 @@ services:
     networks:
       vms:
         # server 的受信代理列表默认只包含这个地址；改动时同步 VMS_TRUSTED_PROXIES
-        ipv4_address: 172.28.0.10
+        # 宿主机已有同名网段时用 VMS_SUBNET/VMS_WEB_IP/VMS_TRUSTED_PROXIES 一起覆盖
+        ipv4_address: ${VMS_WEB_IP:-172.28.0.10}
 
 networks:
   vms:
     ipam:
       config:
-        - subnet: 172.28.0.0/24
+        - subnet: ${VMS_SUBNET:-172.28.0.0/24}
 
 volumes:
   mysql-data:

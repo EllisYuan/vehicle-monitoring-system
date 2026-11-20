@@ -178,3 +178,50 @@
 | 真实反向代理两来源限速验证 | 需实际 Nginx 部署；Phase A 仅有纯 JUnit 覆盖解析与分桶逻辑 |
 
 已执行项仅限第 1 节的编译、16 项纯单测、version 命令与 Compose 静态解析；不得扩大解释为部署或 AC 通过。
+
+## 6. 2026-11-20 Phase A 合并与容器 version 验证
+
+- 27 分支（`73aab05` + `597ff0e` 组件注册修复）已合入集成分支（`a39ac15`）；合并后 `mvnw.cmd -B -DskipTests package` BUILD SUCCESS；`ClientAddressResolverTest` 13 项 + `DeploymentCommandTest` 3 项全部通过（`27-postmerge-build.log`、`27-postmerge-unit-tests.log`）。
+- 在运行中的 Docker 部署容器内执行 `/app/docker-entrypoint.sh version`：退出码 0，输出 `application.version=0.1.0-SNAPSHOT`、`build.time=2026-11-20T05:34:20Z`、`git.commit=7ff0db2+73aab05-local-bean`；无凭证输出（`27-version-in-container.log`）。
+- 说明：该容器由 27 分支源码构建，不是本仓库 compose 的全新部署；不能据此判 AC34。
+- Phase B（本机 Docker Desktop 的 compose 构建与启动）已于 2026-11-20 启动，结果以实际日志与后续验证为准；未完成项不得预填。
+- 首次 `docker compose build --pull` 失败：Docker Hub `auth.docker.io` 元数据请求超时（`27-phaseb-deploy-pull-failed.log`）；本机已缓存 `maven:3.9.9-eclipse-temurin-21`、`eclipse-temurin:21.0.9_10-jre-jammy`、`node:24.11.1-alpine`、`nginx:1.27.4-alpine`，去掉 `--pull` 使用本地基础镜像重试（`27-phaseb-deploy.log`）。该失败是镜像元数据网络问题，不是应用构建或部署结论。
+
+## 7. 2026-11-20 Phase B：本机 Docker Desktop 空环境部署
+
+环境：Windows 11 宿主机 + Docker Desktop 的 Linux 容器；Docker 29.1.3；镜像 `vms27b-server`/`vms27b-web`（git.commit `b1e0235`）；compose 项目 `vms27b` 独立命名卷。**不是独立 Linux 单机**，AC34 不能据此判通过。
+
+### 7.1 实际执行与结果
+
+| 项 | 结果 | 证据 |
+| --- | --- | --- |
+| 镜像构建 | server（Maven 3.9.9 + JDK 21 多阶段）与 web（Node 24.11.1 + Nginx 1.27.4）BUILD 成功 | `27-phaseb-build.log` |
+| 空库 migration | `Current version: << Empty Schema >>` → `Successfully applied 14 migrations, now at version v15`；30 张表 | `27-phaseb-run2.log` |
+| 非默认管理员 | 首次启动建立 `vms27admin`，日志无密码 | 同上 + `27-phaseb-run2.log` |
+| version 命令 | `docker compose run --rm --no-deps server version`：`application.version=0.1.0-SNAPSHOT`、`build.time`、`git.commit=b1e0235`，退出码 0，无凭证 | 同上 |
+| seed 与 migration 分离 | 首次 `seed`：车队 +1、车辆 +3、终端 +3、司机 +3；第二次全部 `=N` 已有；seed 未写入 `flyway_schema_history` | 同上 |
+| CLI 端到端 | `simulator/scenarios/demo-seed.conf`（TCP 19002）3/3 终端 `OK`，每终端 41 sent/40 acks，`RUN SUCCESS` | `27-phaseb-run2.log`、`27-demo-run2` |
+| 重启持久化 | `docker compose restart` 后 3 辆 DEMO 车辆、102 条 `track_point` 保留 | 同上 |
+| 浏览器真实页面 | 经 Nginx `http://127.0.0.1:18092` 登录监控页：`● 实时连接已建立`，WS 保持连接，3 辆 DEMO 车辆，console error 0 | `27-phaseb-browser.json`、`27-phaseb-monitor.png` |
+
+### 7.2 部署中发现并修复的两个缺陷
+
+1. **WS 握手 403（阻断实时监控）**：`web/nginx.conf` 的 `/ws/` 原用 `proxy_set_header Host $host`，丢失非标准端口；Spring WebSocket 握手按同源校验 `Origin`，浏览器 `Origin=http://host:18090` 与转发后 `Host=host` 不同源，握手返回 403，监控页一直“实时连接已断开”。原始 socket 对照验证：Host 与 Origin 同源 → `101`，Host 丢端口 → `403`，跨 Origin → `403`。
+   修复：`/ws/` 改用 `proxy_set_header Host $http_host`（保留客户端原始 Host 与端口）。重新构建 web 镜像后，同一浏览器流程变为 `● 实时连接已建立`、WS 未断开、console error 0。
+   影响面：该缺陷存在于此前所有使用该 `nginx.conf` 的容器部署；开发态 Vite 因 `rewriteWsOrigin: true` 不受影响，所以单测与 BrowserFlowTest 未暴露。
+2. **Docker 网段冲突**：compose 默认 `172.28.0.0/24`，与宿主已有 `vms-desktop-local_vms` 冲突，`docker compose up` 报 `Pool overlaps with other one on this address space`。修复：compose 将子网、web 静态地址改为可覆盖变量 `${VMS_SUBNET:-172.28.0.0/24}`、`${VMS_WEB_IP:-172.28.0.10}`（默认行为不变），部署说明补充覆盖方式与三变量同步要求。本轮实际以 `172.30.0.0/24` / `172.30.0.10` 部署。
+
+### 7.3 本轮未执行
+
+| 未执行项 | 原因 |
+| --- | --- |
+| 独立 Linux 单机 | 本轮为用户选择的 Windows + Docker Desktop；不能冒充干净 Linux 主机 |
+| 真实底图在部署网络 | 安全策略不允许把真实 key 写入持久化 `.env`/镜像构建参数；部署镜像未注入 key，页面不请求第三方底图（本次验证 `attribution_visible_without_key=0`、`tianditu_requests=0`，符合未配置时的预期） |
+| 两个真实来源经 Nginx 验证限速不串桶 | 单机到容器的来源地址均为 Docker 网关，无法构造两个真实来源；需多来源环境 |
+| 升级与回滚、备份与恢复演练 | 本轮未执行；部署说明已写步骤 |
+| AC01-33 全量回归 | 宿主内存不足（浏览器全量约 0.9—2 GB 可用），且本票要求空环境一次性执行；不预填通过 |
+| 24/26 相关 AC | 由其主责票状态决定 |
+
+### 7.4 环境清理
+
+本轮创建的两个 compose 项目（`vms` 第一轮、`vms27b` 第二轮）容器与命名卷均为本票验收临时资源；正式交付使用默认项目名与默认网段（或按部署说明覆盖）。未删除其他项目的容器、网络或卷。

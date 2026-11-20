@@ -1,6 +1,6 @@
 # 27: 空环境部署与最终交付验收
 
-Status: claimed
+Status: blocked
 Labels: ready-for-agent
 Type: task
 Blocked by: 19, 20, 21, 23, 24, 25, 26
@@ -15,15 +15,15 @@ Blocked by: 19, 20, 21, 23, 24, 25, 26
 
 ## Acceptance criteria
 
-- [ ] 空 Linux 单机按文档部署成功，migration 从零执行
-- [ ] 非默认管理员由部署配置建立，日志无凭证
-- [ ] 独立 seed 生成档案，不混入 migration
-- [ ] CLI 完成一次端到端通信与场景验证
-- [ ] 真实底图在部署网络可用
-- [ ] 版本命令可用，配置与仓库无密钥
-- [ ] AC01-33 每项有状态与证据
-- [ ] 报警后轨迹点、司机历史、权限矩阵补充复验
-- [ ] 不修改原始 Word
+- [ ] 空 Linux 单机按文档部署成功，migration 从零执行（migration 从零已在 Windows+Docker Desktop 空卷执行至 v15；未在独立 Linux 单机）
+- [x] 非默认管理员由部署配置建立，日志无凭证（`vms27admin` 由 compose 环境建立，日志无密码）
+- [x] 独立 seed 生成档案，不混入 migration（`server seed` 两次：首次 +3，第二次全部已存在；未写 `flyway_schema_history`）
+- [x] CLI 完成一次端到端通信与场景验证（`demo-seed.conf` 3/3 终端 OK，41 sent/40 acks，RUN SUCCESS）
+- [ ] 真实底图在部署网络可用（本轮部署未注入 key；未执行）
+- [x] 版本命令可用，配置与仓库无密钥（`version` 退出码 0，输出无凭证；仓库与提交不含 key/密码）
+- [ ] AC01-33 每项有状态与证据（仅骨架，状态未回填）
+- [ ] 报警后轨迹点、司机历史、权限矩阵补充复验（步骤已有，未执行）
+- [x] 不修改原始 Word
 
 ## Scope boundaries
 
@@ -74,3 +74,29 @@ Phase B 待执行：
 - **AC30 真实底图**：ticket 26 仍 blocked，缺用户真实天地图 key 与部署网络；未以占位图层判通过。
 - **AC32 / AC31 等**：分别依赖 ticket 24 的验收状态与 ticket 22 的可重复性结论，本票不预填。
 - 未修改 `spec.md`、其他 ticket、`docs/design/系统设计方案.md`；未新增或修改 migration；未提交真实凭证/key/token。
+
+### 2026-11-20 合并与容器 version 验证
+
+- 27 分支（`73aab05` + `597ff0e` 组件注册修复）已合入集成分支 `a39ac15`；合并后全模块 `package` BUILD SUCCESS，`ClientAddressResolverTest` 13 项 + `DeploymentCommandTest` 3 项通过。
+- 运行中的 Docker 部署容器内 `/app/docker-entrypoint.sh version`：退出码 0，输出版本、构建时间与 `git.commit`，无凭证（`evidence/27-version-in-container.log`）。该容器由 27 分支源码构建，不是本仓库 compose 的全新部署。
+- Phase B 用户选择在本机 Docker Desktop 执行 compose 部署；构建/启动已发起，结果待实际日志回填。宿主为 Windows，不是独立 Linux 单机，AC34 会记录该限制。
+
+### 2026-11-20 Phase B（本机 Docker Desktop）
+
+已完成并留证（详见 `evidence/27-verification.md` §7）：
+
+- `docker compose build` 成功；空命名卷启动：Flyway `<< Empty Schema >>` → 14 个 migration 至 v15、30 张表；首次启动建立 `vms27admin`，日志无密码。
+- `server version`：退出码 0，含 application.version/build.time/git.commit，无凭证。
+- `server seed` 两次：首次车队 +1/车辆 +3/终端 +3/司机 +3，第二次全部已存在；未写入 `flyway_schema_history`，migration 不生成演示数据。
+- 端到端：`demo-seed.conf` 经真实 TCP 3/3 终端 OK（41 sent/40 acks），`RUN SUCCESS`。
+- 重启：`docker compose restart` 后 3 辆 DEMO 车辆、102 条轨迹保留。
+- 浏览器经 Nginx 登录监控页：`● 实时连接已建立`、WS 保持、3 辆车辆、console error 0。
+
+发现并修复：
+
+1. **WS 握手 403**（`/ws/monitor`）：`web/nginx.conf` 的 `/ws/` 用 `$host` 丢端口，Spring 同源校验拒绝；改 `$http_host` 后修复并经浏览器复验。
+2. **Docker 网段冲突**：默认 `172.28.0.0/24` 与宿主已有网络冲突；compose 改为 `VMS_SUBNET`/`VMS_WEB_IP` 可覆盖（默认值不变），部署说明补充说明。本轮以 `172.30.0.0/24` 部署。
+
+未执行：独立 Linux 单机、真实底图部署网络（key 未写入持久化配置）、两个真实来源限速验证、升级/回滚与备份恢复演练、AC01-33 全量回归。
+
+结论：AC34 及 AC01-33 全量回归未完成，本票保持 `blocked`；不得以本机 Windows 部署冒充空 Linux 单机。

@@ -1,0 +1,17 @@
+{
+  "url": "http://127.0.0.1:18090/",
+  "title": "车辆监控系统",
+  "stream_status": "○\n实时连接已断开",
+  "demo_a001_visible": true,
+  "vehicle_rows": 3,
+  "attribution_visible_without_key": 0,
+  "tianditu_requests": 0,
+  "tianditu_failures": 0,
+  "console_errors": [
+    "WebSocket connection to 'ws://127.0.0.1:18090/ws/monitor?ticket=Zq8rd4QfmdZy9nLqrCsPME0DzF9ulptQSqMptfp8-rk' failed: Error during WebSocket handshake: Unexpected response code: 403",
+    "WebSocket connection to 'ws://127.0.0.1:18090/ws/monitor?ticket=cSKsA_ATFQdV1gd1xdEIApvoiLgw-xsQO5wlp0kpJHg' failed: Error during WebSocket handshake: Unexpected response code: 403",
+    "WebSocket connection to 'ws://127.0.0.1:18090/ws/monitor?ticket=RquE0MN3vOHpOF9pi4OfYcN7p9ngsAIra5kcjDKD2Vk' failed: Error during WebSocket handshake: Unexpected response code: 403",
+    "WebSocket connection to 'ws://127.0.0.1:18090/ws/monitor?ticket=SIXdgmqecxRedk5ax6_QVPt35A__YKaZ51NboQg7ghQ' failed: Error during WebSocket handshake: Unexpected response code: 403"
+  ],
+  "captured_at": "2026-11-20T09:53:25.506Z"
+}
