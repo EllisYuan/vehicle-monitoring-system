@@ -1,0 +1,24 @@
+{
+  "point": {
+    "name": "天安门",
+    "lng": 116.397,
+    "lat": 39.908
+  },
+  "zoom": 14,
+  "tile_col": 13489,
+  "tile_row": 6208,
+  "requests": [
+    {
+      "layer": "vec",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 18911
+    },
+    {
+      "layer": "cva",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 6243
+    }
+  ]
+}

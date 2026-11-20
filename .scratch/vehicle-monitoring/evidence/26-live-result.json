@@ -1,0 +1,56 @@
+{
+  "browser": "145.0.7632.6",
+  "url": "http://127.0.0.1:5173/",
+  "title": "车辆监控系统",
+  "attribution": "天地图 · 国家地理信息公共服务平台 · OpenLayers",
+  "map_ol_viewport_count": 1,
+  "vec_requests": 15,
+  "cva_requests": 15,
+  "vec_ok_image": 15,
+  "cva_ok_image": 15,
+  "failures": [],
+  "console_errors": [],
+  "sample_tiles": [
+    {
+      "url": "https://t0.tianditu.gov.cn/cva_w/wmts?tk=<redacted>&layer=cva&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=12&TileRow=6",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/cva_w/wmts?tk=<redacted>&layer=cva&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=12&TileRow=5",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/cva_w/wmts?tk=<redacted>&layer=cva&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=13&TileRow=6",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/vec_w/wmts?tk=<redacted>&layer=vec&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=13&TileRow=6",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/vec_w/wmts?tk=<redacted>&layer=vec&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=12&TileRow=5",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/vec_w/wmts?tk=<redacted>&layer=vec&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=12&TileRow=6",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/cva_w/wmts?tk=<redacted>&layer=cva&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=11&TileRow=6",
+      "status": 200,
+      "ct": "image/png"
+    },
+    {
+      "url": "https://t0.tianditu.gov.cn/vec_w/wmts?tk=<redacted>&layer=vec&style=default&tilematrixset=w&Service=WMTS&Request=GetTile&Version=1.0.0&Format=tiles&TileMatrix=4&TileCol=12&TileRow=7",
+      "status": 200,
+      "ct": "image/png"
+    }
+  ],
+  "captured_at": "2026-11-20T06:59:57.404Z"
+}

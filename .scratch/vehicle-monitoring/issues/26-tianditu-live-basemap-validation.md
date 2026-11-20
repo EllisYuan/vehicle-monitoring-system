@@ -15,11 +15,11 @@ Blocked by: 07
 
 ## Acceptance criteria
 
-- [ ] 真实 key 配置后道路与中文注记底图可见
-- [ ] CRS 与坐标对齐有已知点比对证据
-- [ ] attribution 按供应商条款正确显示
-- [ ] 额度与服务条款核对结论有记录
-- [ ] 开发环境与部署网络分别验证
+- [x] 真实 key 配置后道路与中文注记底图可见（开发环境 Chromium：vec/cva 各 15/15 瓦片 200 image；见 evidence §7）
+- [x] CRS 与坐标对齐有已知点比对证据（z14 天安门 col 13489/row 6208，vec/cva 200，与 fixture 基准一致；§7.4）
+- [x] attribution 按供应商条款正确显示（浏览器文本 `天地图 · 国家地理信息公共服务平台 · OpenLayers`；条款正文未读取）
+- [ ] 额度与服务条款核对结论有记录（需登录控制台，未执行）
+- [ ] 开发环境与部署网络分别验证（开发环境完成；部署网络未执行，待 27）
 - [x] 网络失败时显示错误且车辆列表可用
 - [x] 无 key 时仅本票 blocked，不伪造结果
 - [x] 不以静态截图冒充实时底图验证
@@ -69,4 +69,13 @@ Blocked by: 07
 - 账户额度核对：需登录控制台，不代用户操作；官方文档仅确认存在个人/企业配额限制、需申请 Key、GetCapabilities 标注 Fees none / AccessConstraints none。
 
 需要用户提供/确认：许可的真实天地图 key（配置在本地或部署环境，不在聊天/仓库/日志中出现）、部署域名白名单与网络可达性、账户额度与条款确认。之后可按 `26-verification.md` 的步骤完成 AC30；本票保持 blocked 不影响其他票。
+
+### 2026-11-20 真实 key 补验（开发环境）
+
+- 用户已把真实 key 配置在 `web/.env.local`（`.gitignore` 忽略），值未记录；带浏览器 UA 的天地图 GetTile 返回 200，无 UA 返回 403（供应商 UA 过滤，不是 key 失效）。
+- 真实浏览器（Chromium 145.0.7632.6，Playwright 1.58.1）登录监控页：`vec_w`/`cva_w` 各 15 条瓦片全部 `200 image`，`requestfailed` 0、console error 0；attribution 为 `天地图 · 国家地理信息公共服务平台 · OpenLayers`。
+- 已知点：z14 天安门 `col=13489`、`row=6208`，真实 `vec_w`/`cva_w` GetTile 均 `200 image/png`，与 fixture 基准一致；页面使用同一 `tileMatrixSet=w` 与 1..18 矩阵编号。
+- 截图 `evidence/26-live-basemap.png` 为真实实时请求的辅助证据，不以截图替代请求记录。
+- 仍未完成：账户额度/服务条款正文（需登录控制台）、部署网络（待 27 的 Docker 部署环境）、车辆标记与地标叠加（部署库无车辆数据）。
+- 结论：AC30 的开发环境部分完成，本票保持 `blocked`；证据见 `evidence/26-verification.md` §7 与 `26-live-*`。
 

@@ -1,6 +1,6 @@
 # 车辆监控系统
 
-面向单家道路货运企业、多车队的本科毕业设计。业务工程自任务 01 起建立，已完成登录与权限、车队/车辆/终端/司机档案与历史关联、终端接入与可靠位置、轨迹与分区保留、超速/离线/定位无效/围栏报警与处置、指令、订阅撤权、通知重试、监控统计、Excel 导出与审计查询等实现；01—23、25 已验收，14 与 22 的补验见[本轮记录](.scratch/vehicle-monitoring/evidence/14-verification.md#2026-11-20-集成复验基线-7ff0db2)与[22 补验](.scratch/vehicle-monitoring/evidence/22-verification.md#10-2026-11-20-补验第二轮跨运行比对与-mysql-核对)；24（性能验收未完成）代码已合入但状态 `blocked`，26（真实天地图 key）未完成。任务 27 已完成部署产物（Dockerfile、Compose、Nginx、seed/version 命令、部署说明）与代理感知的登录限速修复；空 Linux 单机部署与 AC01-33 全量回归尚未执行，不能把本仓库现有配置当作部署已验证。
+面向单家道路货运企业、多车队的本科毕业设计。业务工程自任务 01 起建立，已完成登录与权限、车队/车辆/终端/司机档案与历史关联、终端接入与可靠位置、轨迹与分区保留、超速/离线/定位无效/围栏报警与处置、指令、订阅撤权、通知重试、监控统计、Excel 导出与审计查询等实现；01—23、25 已验收，14 与 22 的补验见[本轮记录](.scratch/vehicle-monitoring/evidence/14-verification.md#2026-11-20-集成复验基线-7ff0db2)与[22 补验](.scratch/vehicle-monitoring/evidence/22-verification.md#10-2026-11-20-补验第二轮跨运行比对与-mysql-核对)；24（性能验收未完成）代码已合入但状态 `blocked`；26 已完成开发环境真实底图、已知点瓦片与 attribution 验证（[26 补验](.scratch/vehicle-monitoring/evidence/26-verification.md#7-2026-11-20-真实-key-开发环境验证)），额度/条款与部署网络未验证，保持 `blocked`。任务 27 已完成部署产物（Dockerfile、Compose、Nginx、seed/version 命令、部署说明）与代理感知的登录限速修复；空 Linux 单机部署与 AC01-33 全量回归尚未执行，不能把本仓库现有配置当作部署已验证。
 
 ## 阅读入口
 

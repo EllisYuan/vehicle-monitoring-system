@@ -1,0 +1,17 @@
+launching browser...
+browser launched 145.0.7632.6
+logged in
+{
+  "browser": "145.0.7632.6",
+  "url": "http://127.0.0.1:5173/",
+  "title": "车辆监控系统",
+  "attribution": "天地图 · 国家地理信息公共服务平台 · OpenLayers",
+  "map_ol_viewport_count": 1,
+  "vec_requests": 15,
+  "cva_requests": 15,
+  "vec_ok_image": 15,
+  "cva_ok_image": 15,
+  "failures": [],
+  "console_errors": [],
+  "captured_at": "2026-11-20T06:59:57.404Z"
+}

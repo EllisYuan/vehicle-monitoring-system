@@ -1,8 +1,8 @@
 # 任务26 验证记录：真实天地图接入验证
 
-- 日期：2026-11-16
-- 分支：feat/ticket-26-tianditu-basemap（基于 integration/tickets-08-27 @ 907c234）
-- 结论：**Status: blocked**。未提供真实天地图 key，真实底图、真实网络与真实坐标对齐均未执行；AC30 未通过。已完成不依赖 key 的配置核对、fixture 降级验证与比对方法准备。
+- 日期：2026-11-16（首次记录）、2026-11-20（真实 key 开发环境补验）
+- 分支：feat/ticket-26-tianditu-basemap（基于 integration/tickets-08-27 @ 907c234）；补验基于集成分支 @ 36b9d84
+- 结论：**Status: blocked**。2026-11-20 用户已在 `web/.env.local` 配置真实 key（gitignore，值未记录）；开发环境真实 vec/cva 瓦片、已知点行列号与 attribution 已验证。账户额度/服务条款正文与部署网络仍未验证，AC30 不整体通过；不以静态截图冒充实时底图验证。
 
 ## 环境
 
@@ -62,20 +62,18 @@
 
 | Acceptance criterion | 状态 | 依据/说明 |
 | --- | --- | --- |
-| 真实 key 配置后道路与中文注记底图可见 | 未执行 | 无真实 key，未发起真实瓦片请求 |
-| CRS 与坐标对齐有已知点比对证据 | 未执行（仅方法与 fixture 基准） | 已核对 EPSG:3857/matrixSet=w，提供已知点行列号基准；未在真实底图上比对 |
-| attribution 按供应商条款正确显示 | 未执行（显示行为已用 fixture 验证） | 条款正文未能读取，最终文案与位置未核对 |
-| 额度与服务条款核对结论有记录 | 仅静态检查 | 官方文档确认需申请 Key、存在配额限制、Fees/AccessConstraints 为 none；账户额度未核对 |
-| 开发环境与部署网络分别验证 | 未执行 | 仅本地 Vite + fixture |
+| 真实 key 配置后道路与中文注记底图可见 | 通过（开发环境，2026-11-20） | 真实浏览器 vec 15/15、cva 15/15 瓦片 200 image；见 §7 |
+| CRS 与坐标对齐有已知点比对证据 | 通过（瓦片行列与 fixture 一致） | z14 天安门 col 13489/row 6208，vec/cva 200；见 §8；未做车辆标记叠加（无车辆数据） |
+| attribution 按供应商条款正确显示 | 通过（显示符合既有 fixture 与供应商署名） | 浏览器文本 `天地图 · 国家地理信息公共服务平台 · OpenLayers`；条款正文仍未读取 |
+| 额度与服务条款核对结论有记录 | 仅静态检查 | 账户额度/条款正文未核对（需登录控制台，不代用户操作） |
+| 开发环境与部署网络分别验证 | 部分执行 | 开发环境完成；部署网络未执行（依赖 27 的 Docker 部署环境） |
 | 网络失败时显示错误且车辆列表可用 | 通过 | Playwright 403/非图片响应用例，车辆列表可用 |
 | 无 key 时仅本票 blocked，不伪造结果 | 通过 | 本票 Status: blocked，未勾选未执行项 |
-| 不以静态截图冒充实时底图验证 | 通过 | 本轮截图均为 fixture 失败态，已标注非真实底图 |
+| 不以静态截图冒充实时底图验证 | 通过 | 本轮截图来自真实浏览器实时瓦片请求，仅作辅助；以请求记录与响应状态为主证据 |
 
 ## 真实 key 到位后的比对方法
 
-已知点基准（WGS84 经纬度 → Web Mercator，14 级瓦片；分辨率由服务元数据 scaleDenominator × 25.4/96/1000 独立换算）：
-
-| 地标 | lng | lat | EPSG:3857 x | EPSG:3857 y | z14 col | z14 row |
+已知点基准（WGS84 经纬度 → Web Mercator，14 级瓦片；分辨率由服务元数据 scaleDenominator × 25.4/96/1000 独立换算）：| 地标 | lng | lat | EPSG:3857 x | EPSG:3857 y | z14 col | z14 row |
 | --- | --- | --- | --- | --- | --- | --- |
 | 北京天安门 | 116.3913 | 39.9075 | 12956620.248767 | 4852509.522163 | 13489 | 6208 |
 | 上海外滩 | 121.4900 | 31.2400 | 13524204.936475 | 3663957.093090 | 13721 | 6694 |
@@ -89,6 +87,43 @@
 4. 在 DevTools 断网或拦截 tianditu 域名，确认错误提示出现且车辆列表可用；记录响应状态。
 5. 在部署环境重复步骤 2—4，分别记录开发与部署网络结论。
 6. 登录控制台核对当前账户额度、服务条款与 attribution 要求，更新本文件与任务 Answer。
+
+## 7. 2026-11-20 真实 key 开发环境验证
+
+### 7.1 key 来源与卫生
+
+- 用户将真实天地图 key 配置在 `web/.env.local`（`.gitignore` 忽略），值未写入仓库、证据、日志或聊天；记录时仅输出长度 32。
+- key 通过 `{key}` 占位符进入请求 URL；Playwright 采集的请求 URL 已把 `tk=` 值替换为 `<redacted>`。
+
+### 7.2 服务可用性
+
+- 带浏览器 UA 请求 z1 `vec_w`/`cva_w` GetTile：均 `200 image/png`（9,962 B）。
+- 同一请求无浏览器 UA 时返回 `403`（116 B）：为供应商 UA/访问策略过滤，不是 key 失效；浏览器与带浏览器 UA 的请求均成功。
+
+### 7.3 浏览器实际页面
+
+- 环境：Windows 11 开发机；Vite 8.3.6 dev server `127.0.0.1:5173`，`VMS_API_TARGET=http://127.0.0.1:18081` 指向本机 Docker 部署的后端；Playwright `@playwright/test` 1.58.1 自带 Chromium `145.0.7632.6`。
+- 流程：真实登录（管理员 `vms_trial_f44133`，密码不记录）→ 监控页 `/` → OpenLayers 地图。
+- 请求：`vec_w` 15 条、`cva_w` 15 条，全部 `200` 且 `Content-Type` 为图片；`requestfailed` 0；console error 0。
+- attribution：`天地图 · 国家地理信息公共服务平台 · OpenLayers`。
+- 截图 `26-live-basemap.png` 显示道路底图与中文注记（中华人民共和国、北京、蒙古、哈萨克斯坦等）；截图仅作辅助，主证据为请求与响应记录。
+
+### 7.4 已知点与 CRS
+
+- fixture 元数据：`TILEMATRIXSET=w`，CRS `urn:ogc:def:crs:EPSG::900913`，矩阵编号 1—18，scaleDenominator 与 Web Mercator 一致。
+- 天安门 z14：`col=13489`、`row=6208`（WGS84 116.397,39.908；与 fixture 的 116.3913,39.9075 落在同一瓦片）；真实 `vec_w` 与 `cva_w` GetTile 均 `200 image/png`（18,911 B / 6,243 B）。
+- 页面 tileGrid 使用同一矩阵集（`WMTS_MATRIX_IDS` 1..18，resolution=maxResolution/2^N），瓦片加载成功与截图位置一致；未做车辆标记与地标重合的叠加验证（部署库无车辆数据）。
+
+### 7.5 未执行
+
+- 账户额度与服务条款正文：需登录天地图控制台，未代用户操作；条款页为 SPA，仅能取到外壳。
+- 部署网络：本轮为开发机 Vite + 本机 Docker 后端，非独立部署网络；待 27 的 Docker Compose 部署环境验证。
+- 车辆标记与真实地标的叠加比对：部署库为空，未写入业务数据。
+
+### 7.6 证据
+
+- `26-live-result.json`、`26-live-known-point.json`、`26-live-run.log`、`26-live-vite.log`、`26-live-basemap.png`、`26-live-run.mjs`。
+- 原始运行目录 `.scratch/vehicle-monitoring/evidence/logs/26-live/`（logs 被 `.gitignore` 忽略，顶层已复制）。
 
 ## 证据索引
 
