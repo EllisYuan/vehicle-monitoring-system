@@ -1,0 +1,6 @@
+normalized_fields=terminal,scene,kind,message_id,serial,attempt,planned_offset_ms,lng,lat,speed,direction,fix_valid,drop_acks,items
+rows_run1=132 rows_run2=132 rows_run3=132
+run2==run3=True
+run1==run2=True
+kinds_run2={'REGISTER': 6, 'AUTH': 6, 'HEARTBEAT': 6, 'POSITION': 108, 'DISCONNECT': 3, 'LOGOUT': 3}
+scenes_run2={'normal': 24, 'parking': 9, 'overspeed': 15, 'gnss': 9, 'geofence': 27, 'offline': 21, 'backfill': 3, 'duplicate': 3, 'ack-loss': 9, 'commands': 12}

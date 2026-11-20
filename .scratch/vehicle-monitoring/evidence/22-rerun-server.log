@@ -1,0 +1,58 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-20T06:27:40.894Z  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.VehicleMonitoringApplication     : Starting VehicleMonitoringApplication v0.1.0-SNAPSHOT using Java 21.0.9 with PID 1 (/app/app.jar started by ? in /app)
+2026-11-20T06:27:40.899Z  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.VehicleMonitoringApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-20T06:27:42.985Z  INFO 1 --- [vehicle-monitoring-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-20T06:27:42.990Z  INFO 1 --- [vehicle-monitoring-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-11-20T06:27:43.055Z  INFO 1 --- [vehicle-monitoring-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 19 ms. Found 0 Redis repository interfaces.
+2026-11-20T06:27:44.552Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-11-20T06:27:44.573Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-20T06:27:44.573Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-20T06:27:44.617Z  INFO 1 --- [vehicle-monitoring-system] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3597 ms
+2026-11-20T06:27:45.149Z  INFO 1 --- [vehicle-monitoring-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-20T06:27:45.515Z  INFO 1 --- [vehicle-monitoring-system] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2f471037
+2026-11-20T06:27:45.518Z  INFO 1 --- [vehicle-monitoring-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-20T06:27:45.566Z  INFO 1 --- [vehicle-monitoring-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/vms22?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false (MySQL 8.4)
+2026-11-20T06:27:45.932Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `vms22`.`flyway_schema_history` does not exist yet
+2026-11-20T06:27:45.937Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 14 migrations (execution time 00:00.043s)
+2026-11-20T06:27:45.969Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `vms22`.`flyway_schema_history` ...
+2026-11-20T06:27:46.098Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `vms22`: << Empty Schema >>
+2026-11-20T06:27:46.110Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "1 - identity and audit"
+2026-11-20T06:27:46.193Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "2 - fleet and user authorization"
+2026-11-20T06:27:46.260Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "3 - login lockout fields"
+2026-11-20T06:27:46.323Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "4 - vehicle terminal history"
+2026-11-20T06:27:46.470Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "5 - driver and association history"
+2026-11-20T06:27:46.546Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "6 - durable position"
+2026-11-20T06:27:47.218Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "7 - telemetry anomaly"
+2026-11-20T06:27:47.266Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "8 - overspeed alarm"
+2026-11-20T06:27:47.298Z  WARN 1 --- [vehicle-monitoring-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-11-20T06:27:47.403Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "9 - alarm handle"
+2026-11-20T06:27:47.452Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "11 - track retention and partitions"
+2026-11-20T06:27:47.585Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "12 - offline and terminal alarms"
+2026-11-20T06:27:47.926Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "13 - geofence"
+2026-11-20T06:27:47.953Z  WARN 1 --- [vehicle-monitoring-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-11-20T06:27:47.953Z  WARN 1 --- [vehicle-monitoring-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-11-20T06:27:48.107Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "14 - command log"
+2026-11-20T06:27:48.166Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `vms22` to version "15 - terminal reported alarm flags"
+2026-11-20T06:27:48.299Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `vms22`, now at version v15 (execution time 00:01.943s)
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.18 
+2026-11-20T06:27:50.334Z  INFO 1 --- [vehicle-monitoring-system] [           main] b.m.s.MybatisPlusApplicationContextAware : Register ApplicationContext instances org.springframework.boot.web.server.servlet.context.AnnotationConfigServletWebServerApplicationContext@a5bd950
+2026-11-20T06:27:50.597Z  INFO 1 --- [vehicle-monitoring-system] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-11-20T06:27:50.761Z  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.VehicleMonitoringApplication     : Started VehicleMonitoringApplication in 10.782 seconds (process running for 12.168)
+2026-11-20T06:27:51.008Z  INFO 1 --- [vehicle-monitoring-system] [           main] c.v.i.bootstrap.AdminBootstrapper        : 初始管理员已建立：vms_trial_f44133
+2026-11-20T06:27:51.043Z  INFO 1 --- [vehicle-monitoring-system] [           main] c.vms.track.TrackPartitionMaintenance    : 轨迹分区维护完成 trigger=STARTUP retentionDays=30 created=[] dropped=[]
+2026-11-20T06:28:33.774Z  INFO 1 --- [vehicle-monitoring-system] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-20T06:28:33.775Z  INFO 1 --- [vehicle-monitoring-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-20T06:28:33.778Z  INFO 1 --- [vehicle-monitoring-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-11-20T06:28:34.344Z  WARN 1 --- [vehicle-monitoring-system] [nio-8080-exec-1] com.vms.identity.auth.AuthService        : 登录失败：账号 x，原因 UNKNOWN_ACCOUNT

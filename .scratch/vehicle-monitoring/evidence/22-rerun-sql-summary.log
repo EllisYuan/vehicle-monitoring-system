@@ -1,0 +1,23 @@
+cmd_text	id	command_type	text_content
+cmd_text	4	TEXT	22验收文本指令-1
+cmd_text	6	TEXT	22验收文本指令-2
+cmd_text	8	TEXT	22验收文本指令-3
+track_by_round	round2	round3
+track_by_round	120	120
+track_per_term_round	terminal_id	round2	round3
+track_per_term_round	1	40	40
+track_per_term_round	2	40	40
+track_per_term_round	3	40	40
+alarm_detail	alarm_type	condition_state	COUNT(*)	MIN(start_time)	MAX(last_time)	SUM(recovered_at IS NOT NULL)
+alarm_detail	OVERSPEED	RECOVERED	6	2026-11-20 14:32:01.000	2026-11-20 14:33:02.000	6
+alarm_detail	POSITION_INVALID	RECOVERED	6	2026-11-20 14:32:06.000	2026-11-20 14:33:05.000	6
+alarm_detail	GEOFENCE_ENTER	EVENT	6	2026-11-20 14:32:11.000	2026-11-20 14:33:10.000	0
+alarm_detail	GEOFENCE_LEAVE	EVENT	6	2026-11-20 14:32:16.000	2026-11-20 14:33:15.000	0
+conflict_by_round	round2	round3
+conflict_by_round	3	3
+invalid_by_round	round2	round3
+invalid_by_round	9	9
+binding	vehicle_id	terminal_id	effective_from	effective_to
+binding	1	1	2026-11-20 14:29:17.434	NULL
+binding	2	2	2026-11-20 14:29:17.758	NULL
+binding	3	3	2026-11-20 14:29:18.063	NULL

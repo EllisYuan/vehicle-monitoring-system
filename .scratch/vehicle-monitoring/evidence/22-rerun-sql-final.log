@@ -1,0 +1,11 @@
+last	1	2026-11-20 14:38:17	68
+last	2	2026-11-20 14:38:18	68
+last	3	2026-11-20 14:38:19	68
+valid	1	VALID	74
+valid	2	VALID	74
+valid	3	VALID	74
+valid	1	INVALID	6
+valid	2	INVALID	6
+valid	3	INVALID	6
+total	240
+anomaly_total	6

@@ -1,0 +1,21 @@
+ERROR 1054 (42S22) at line 1: Unknown column 'status' in 'field list'
+track_point	1	74	2026-11-20 14:30:24	2026-11-20 14:33:34
+track_point	2	74	2026-11-20 14:30:25	2026-11-20 14:33:34
+track_point	3	74	2026-11-20 14:30:26	2026-11-20 14:33:35
+locate_state	1	VALID	68
+locate_state	2	VALID	68
+locate_state	3	VALID	68
+locate_state	1	INVALID	6
+locate_state	2	INVALID	6
+locate_state	3	INVALID	6
+anomaly_cols
+id	bigint unsigned	NO	PRI	NULL	auto_increment
+terminal_id	bigint unsigned	YES	MUL	NULL	
+vehicle_id	bigint unsigned	YES	MUL	NULL	
+fleet_id_at_event	bigint unsigned	YES		NULL	
+gps_time	datetime	YES		NULL	
+received_at	datetime(3)	NO	MUL	NULL	
+reason	varchar(48)	NO		NULL	
+payload_hash	char(64)	YES		NULL	
+body_length	int unsigned	YES		NULL	
+raw_body	varbinary(255)	YES		NULL	

@@ -125,3 +125,62 @@ Worktree：`C:\Users\YuanS\Documents\paper\ja\vehicle-monitoring-system\.claude\
 - 构建：`mvnw.cmd -B -f <worktree>\pom.xml -DskipTests package`，BUILD SUCCESS（exit 0），server 105 个源文件与 simulator 模块均编译通过。
 - 测试：`-pl server -am -Dtest=OverspeedAlarmFlowTest,OfflineAndPositionAlarmFlowTest,SchemaUpgradeTest -Dsurefire.failIfNoSpecifiedTests=false test`，共 20 项通过：`OverspeedAlarmFlowTest` 10、`OfflineAndPositionAlarmFlowTest` 8、`SchemaUpgradeTest` 2；BUILD SUCCESS（exit 0，完整输出 `22-postmerge-tests.log`）。
 - 迁移事实：本票提交未改 `server/src/main/resources/db` 与 `SchemaUpgradeTest`；合并后 Flyway 仍为 13 个 migration、版本 v14，`SchemaUpgradeTest` 断言通过。
+
+## 10. 2026-11-20 补验：第二轮、跨运行比对与 MySQL 核对
+
+### 10.1 环境与版本
+
+- 代码：集成分支 `integration/tickets-08-27` @ `a39ac15`（含任务 27 部署产物合并）；server jar 构建于 2026-11-20 14:11，`mvnw.cmd -B -DskipTests package` BUILD SUCCESS（`evidence/27-postmerge-build.log`）。
+- 数据库/缓存：真实 MySQL 8.4.7 容器 `vms-desktop-local-mysql-1` 中独立库 `vms22`（空库执行 14 个 migration 至 v15）；Redis 8.4.0 容器 `vms-desktop-local-redis-1`。本次验收只读写 `vms22`，未改动 `vms` 库。
+- 服务：临时容器 `vms22-server`，挂载上述 jar，JT/T 808 TCP `127.0.0.1:19015`，HTTP `127.0.0.1:18095`。
+- 模拟器：JDK 21.0.9，`simulator/target/classes` + `protocol/target/classes`；seed=20261116，3 终端，interval-ms=1000，stagger=800，ack-timeout=5000/retries=3，全部 10 场景。
+- 初始化：ADMIN 登录后创建 1 车队（T22）、3 车辆（验收A21..23）、3 终端（01380022000000000021..23）并绑定；创建 POLYGON 围栏（lng 116.3995—116.4065 / lat 39.905—39.911），ENABLED 并绑定 3 车（`logs/22-rerun/setup.log`、`resources.json`）。
+- 命令与证据目录：`logs/22-rerun/`（`setup.sh`、`commands-run.sh`、run2—run5 的 send/ack/summary/manifest、`22-sql-*.log`、`22-rerun-server-full.log`、`compare.txt`）。
+
+### 10.2 两轮端到端运行
+
+| 轮次 | run id | 结果 | 每终端 |
+| --- | --- | --- | --- |
+| run2 | 22-20261120-143151-757-seed20261116 | RUN SUCCESS | 44 sent / 43 acks |
+| run3 | 22-20261120-143249-096-seed20261116 | RUN SUCCESS | 44 sent / 43 acks |
+
+两轮均 3/3 终端 `OK`、`remaining_entries=0`；ACK 分布均为 126 `ACK_SUCCESS` + 3 `ACK_DROPPED`（ack-loss 场景 attempt=1 丢弃、attempt=2 成功）；`attempt` 分布 129×1 + 3×2；无 `REJECTED`/`NO_ACK`/`DISCONNECTED`。
+
+### 10.3 跨运行发送序列比对
+
+- 规范化字段：`terminal|scene|kind|message_id|serial|attempt|planned_offset_ms|lng|lat|speed|direction|fix_valid|drop_acks|items`（排除 `run_id`、`send_id` 与实际时间 `sent_at`）。
+- 结果：run2 与 run3 的 132 行逐行相等；run1（2026-11-16 旧环境）与 run2/run3 也逐行相等。相同 seed、路线、车数与配置产生一致的计划输入序列。
+- 实际调度与 ACK 时序未纳入相等性比较，差异保留在各轮 `sent_at`、`received_at`、`latency_ms`；例如 run2 前 5 条 ACK 延迟为 278/240/9/40/26 ms，各轮不同（`compare.txt`）。
+
+### 10.4 真实 MySQL 核对
+
+- `track_point`：run2、run3 各 37 行/终端（74 行/终端合计）；run4、run5（单场景 commands）各 3 行/终端；最终 80 行/终端、总 240 行。
+  - 对账：每轮 36 次 POSITION 发送尝试 − 1 次重试 + 补传 batch 的额外 2 项 = 37 行；批量场景（0x0704）每次发送 3 个 item，重复与同秒冲突按幂等/首条保留不增加行。
+- 定位质量：每终端 `VALID` 74、`INVALID` 6（每轮 gnss 3 个无效点）；`telemetry_anomaly` 中 `CONFLICTING_CONTENT` 6 条（每轮 3 条，duplicate 场景同秒不同内容）。
+- 报警：`OVERSPEED` 6（全部 RECOVERED）、`POSITION_INVALID` 6（全部 RECOVERED）、`GEOFENCE_ENTER` 6、`GEOFENCE_LEAVE` 6（EVENT，无 recovered）；按 run2/run3 各 3 终端各 1 条。
+- 围栏状态：`geofence_vehicle_state` 三车最终 `inside_state=OUTSIDE`、`consecutive_count=0`，与 geofence 场景终点在围栏外一致。
+- 最新位置：`vehicle_last_position` 三车 `version=68`；两轮 74 个有效位置点扣除 6 个历史补传点（不推进 last_position）后 68 次推进，与 version 一致。
+- 终端绑定：`terminal_vehicle_binding` 三车绑定 `effective_from` 2026-11-20 14:29:17—18、`effective_to` NULL；等待 125 s 后运行，确保补传点 gps_time 晚于绑定起点。
+- 完整输出：`logs/22-rerun/22-sql-core.log`、`22-sql-business.log`、`22-sql-summary.log`、`22-sql-final.log`、`22-sql-columns.log`。
+
+### 10.5 指令单场景（run5）
+
+- 运行 `commands` 单场景（仅 `scene.commands=true`，`command-window-ms=15000`），在终端保持监听窗口内由管理 API 下发：
+  - `POST /api/v1/commands/text`（textType=1 通知）3 条；
+  - `POST /api/v1/commands/tracking`（intervalSeconds=10、validSeconds=60）3 条。
+- `command_log` 9 条全部 `ACK_SUCCESS`、`reply_result=0`：3 条 TEXT（中文内容 `22验收文本指令-1..3`，utf8mb4 查询确认）+ 6 条 TRACKING（run4 试错轮 3 条 + run5 3 条）。
+- 模拟器 ack 记录 6 条 `COMMAND_RESPONSE`：每终端 0x8300 文本应答（`textType=1`，中文文本完整）与 0x8202 跟踪应答（`intervalSeconds=10 validSeconds=60 stop=false`）。
+- 说明：run4 首次下发使用 `textType=0` 被服务端 400 拒绝（服务端仅支持 1/2），该轮不构成指令验证；run5 以合法参数重做并成功。run4/run5 各 3 行/终端位置为 commands 场景的 3 个基线点。
+
+### 10.6 服务端日志
+
+- 容器 `vms22-server` 全量日志共 58 行，覆盖启动、Flyway、管理员建立、API 初始化与实际运行期；`Deadlock`/`ERROR`/`Exception` 计数 0。
+- 运行窗口（2026-11-20T06:31:51Z—06:38:27Z）没有日志条目：服务端仅在告警/错误时记录，正常业务请求不输出；因此“运行窗口无连接失败或死锁”由无异常日志、终端 3/3 OK、ACK 记录与 MySQL 结果共同支撑。
+- 证据：`logs/22-rerun/22-rerun-server-full.log`。
+
+### 10.7 限制与剩余缺口
+
+- GNSS alarm bit 语义仍未实现（见 §6），本票不勾选该子能力；不声称验证了终端报警位。
+- 未执行 24 的 100 终端性能、25 的 30 天容量、26 的真实天地图；分别由对应票负责。
+- 本轮为集成分支 `a39ac15` 的补验；run1 为旧环境，三方发送序列一致但不代表服务端判定完全等价。
+- 验收后临时容器 `vms22-server` 与数据库 `vms22` 已删除，不影响本机 `vms` 库；证据保留在仓库。

@@ -1,0 +1,15 @@
+{
+  "fleetId": 1,
+  "vehicleIds": [
+    1,
+    2,
+    3
+  ],
+  "terminalIds": [
+    1,
+    2,
+    3
+  ],
+  "geofenceId": 1,
+  "geofenceStatus": "ENABLED"
+}
