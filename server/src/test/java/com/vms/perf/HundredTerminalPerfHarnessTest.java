@@ -102,7 +102,10 @@ class HundredTerminalPerfHarnessTest {
      */
     static final long PHASE_WARMUP_MS = 60_000L;
     static final long LOW_MEMORY_WARN_BYTES = 1_200_000_000L;
-    /** 2026-11-19 降配单轮：按用户授权把主动中止线由 0.8 GB 放宽到 0.6 GB。 */
+    /**
+     * 2026-11-24 降配口径：默认口径两次尝试均被本机内存守卫中止，经用户授权把主动
+     * 中止线由 0.8 GB 放宽到 0.6 GB，与 MySQL/Redis 降配一致使用。
+     */
     static final long LOW_MEMORY_ABORT_BYTES = 600_000_000L;
     static final String FLEET_CODE = "PERF-FLEET";
     static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
@@ -368,7 +371,7 @@ class HundredTerminalPerfHarnessTest {
             throw new IllegalStateException("C: 可用空间低于 18 GB（" + free + " B），停止运行并保留现场");
         }
         // 上次满规模第 1 轮因宿主内存被看门狗 kill；这里每分钟记录一次可用内存，
-        // 低于 1.2 GB 记警告，低于 0.6 GB（本轮用户授权降配后的中止线）主动停止本轮并保留已写出的 metrics。
+        // 低于 1.2 GB 记警告，低于 0.6 GB（降配口径的中止线）主动停止本轮并保留已写出的 metrics。
         long hostFree = hostFreeMemoryBytes();
         if (hostFree >= 0) {
             String stamp = LocalDateTime.now(BUSINESS_ZONE)
@@ -441,10 +444,10 @@ class HundredTerminalPerfHarnessTest {
         metrics.put("env.redis.container_id", shortId(redisContainer.getContainerId()));
         metrics.put("env.redis.container_limits",
                 "memory=128MiB nanoCpus=0.5，专用于本 harness；用户授权降配（默认 256MiB）");
-        metrics.put("env.perf.memory_downscale",
-                "2026-11-19 单轮满规模测量经用户明确授权降配：MySQL 1536→768MiB、"
-                        + "innodb-buffer-pool-size 768M→384M、Redis 256→128MiB、Surefire JVM -Xmx512m→384m；"
-                        + "本轮 p95、吞吐与稳定性数据不代表默认部署配置，不得作为产品性能达标证据");
+        metrics.put("env.perf.resource_profile",
+                "downscale（用户授权）：MySQL 768MiB / innodb-buffer-pool-size 384M / Redis 128MiB / "
+                        + "Surefire JVM -Xmx512m / 运行期中止线 0.6 GB；"
+                        + "该口径数据不代表默认部署配置的产品性能，不得写入论文作为性能达标证据");
         metrics.put("env.mysql.version", jdbc.queryForObject("SELECT VERSION()", String.class));
         for (String variable : List.of("innodb_buffer_pool_size", "max_connections",
                 "innodb_flush_log_at_trx_commit", "innodb_doublewrite", "transaction_isolation",
@@ -765,7 +768,11 @@ class HundredTerminalPerfHarnessTest {
         assertThat(positionNonSuccessAcks).as("位置发送不得出现失败/超时/拒绝应答").isZero();
         assertThat(controlAttempts).as("每终端 REGISTER/AUTH/HEARTBEAT 各一次，不得重试")
                 .isEqualTo((long) TERMINALS * 3);
-        assertThat(connectControls).as("每终端仅一次 CONNECT 控制行").isEqualTo(TERMINALS);
+        // 稳态场景的连接由 establish() 的 REGISTER/AUTH/HEARTBEAT 建立，simulator 不为 TCP
+        // 连接写 CONNECT 行；只有 DISCONNECT/重连场景才写控制行。因此这里正确的不变量是
+        // “不得出现任何 DISCONNECT/CONNECT 行”，而非“每终端一行 CONNECT”。
+        assertThat(connectControls).as("稳态场景不得出现 DISCONNECT/CONNECT 控制行（无重连）")
+                .isZero();
         assertThat(controlSuccessAcks).as("每终端 REGISTER/AUTH/HEARTBEAT 各一次成功应答")
                 .isEqualTo((long) TERMINALS * 3);
         assertThat(ackStatuses).as("ACK 记录只允许成功状态；任何超时/拒绝/丢弃都必须逐条解释")

@@ -1,0 +1,11 @@
+=== 2026-11-24 15:32:29 preflight ===
+
+TotalGB        : 15.65
+FreePhysicalGB : 0.97
+
+
+FreeGB : 45.88
+
+--- docker ps ---
+--- maven/java ---
+

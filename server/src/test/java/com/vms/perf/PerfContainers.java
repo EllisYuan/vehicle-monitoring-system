@@ -18,9 +18,9 @@ import org.testcontainers.utility.DockerImageName;
  * 与产品行为无关。这里采用与 ticket 25 容量 harness 相同的独立容器思路，参数全部
  * 记录到证据中；仍是真实 MySQL 8.4 与正式 migration。
  *
- * <p>2026-11-19 单轮满规模测量经用户明确授权降配（本机内存不足）：MySQL 容器
- * 768 MiB、buffer pool 384M，Redis 128 MiB，Surefire JVM -Xmx384m。该轮数字只用于
- * 单轮流程与数据完整性核验，<strong>不代表默认部署配置的产品性能</strong>。
+ * <p>2026-11-24 本机默认口径（1536 MiB / 768M）实测两次均被宿主内存守卫中止，
+ * 经用户授权改用降配口径：MySQL 容器 768 MiB、buffer pool 384M、Redis 128 MiB。
+ * 该口径下的 p95 与吞吐<strong>不代表默认部署配置的产品性能</strong>，不得写入论文。
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class PerfContainers {
