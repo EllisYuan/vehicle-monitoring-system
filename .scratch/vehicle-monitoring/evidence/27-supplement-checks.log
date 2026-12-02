@@ -1,0 +1,30 @@
+PASS  alarm position 2026-12-02T11:56:46+08:00 matches track point lng=116.397395 lat=39.908209 speed=99.0
+PASS  alarm driver snapshot is seeded driver 1  expected=1 actual=1
+PASS  alarm driver snapshot unchanged after rebind  expected=1 actual=1
+PASS  monitor sees whole enterprise  expected=4 actual=4
+PASS  leader does not see fleet B vehicle count  actual=3 (not 4)
+leader plates ['DEMO-A001', 'DEMO-A002', 'DEMO-A003']
+PASS  leader vehicle list has no fleet B rows
+PASS  leader explicit fleetId=B rejected  expected=403 actual=403
+PASS  leader cross-fleet vehicle detail rejected  expected=403 actual=403
+PASS  leader cross-fleet statistics rejected  expected=403 actual=403
+PASS  monitor cross-fleet statistics allowed  expected=200 actual=200
+PASS  leader alarm list allowed  expected=200 actual=200
+leader alarm fleets [1]
+PASS  leader alarm list has no fleet B rows
+PASS  leader alarm handle rejected  expected=403 actual=403
+PASS  monitor alarm handle allowed  expected=200 actual=200
+PASS  leader command dispatch rejected  expected=403 actual=403
+PASS  monitor command dispatch not permission-denied  actual=400 (not 403)
+PASS  leader geofence create rejected  expected=403 actual=403
+PASS  monitor geofence create allowed  expected=201 actual=201
+PASS  monitor alarm rules rejected  expected=403 actual=403
+PASS  monitor account admin rejected  expected=403 actual=403
+PASS  monitor audit rejected  expected=403 actual=403
+PASS  monitor track retention rejected  expected=403 actual=403
+PASS  monitor outbox redeliver rejected  expected=403 actual=403
+PASS  leader cross-fleet export rejected  expected=403 actual=403
+PASS  leader own-fleet export allowed  expected=200 actual=200
+PASS  leader export contains no fleet B plate
+PASS  monitor export allowed  expected=200 actual=200
+PASS  leader ws ticket not rejected  actual=200 (not 403)

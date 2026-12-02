@@ -1,0 +1,91 @@
+=== 27 supplement deploy 2026-12-02T03:42:17Z commit=ff4b991 ===
+#33 [server stage-1 6/6] RUN chmod 0755 /app/docker-entrypoint.sh
+#33 DONE 0.2s
+
+#34 [server] exporting to image
+#34 exporting layers
+#34 exporting layers 1.4s done
+#34 exporting manifest sha256:9d39d5653f8b1558f060cf3522924ae2ee0a3cba3b1dd19c65adb92263f8db16 0.0s done
+#34 exporting config sha256:b557a01559411626ca06c6f79b3691f37e39b582b5ee8e2229ba82d37330f344 0.0s done
+#34 exporting attestation manifest sha256:2aa67b1b5b8c3f98818674c9ac06c3c9b17a4cd15e05e7e0838137e5b2e81153 0.0s done
+#34 exporting manifest list sha256:bc9e176bbe0386d3af0a862c0dd2955d19f31d67672b1b9f9c96f17c31f41dc7
+#34 exporting manifest list sha256:bc9e176bbe0386d3af0a862c0dd2955d19f31d67672b1b9f9c96f17c31f41dc7 0.0s done
+#34 naming to docker.io/library/vms27c-server:latest done
+#34 unpacking to docker.io/library/vms27c-server:latest
+#34 unpacking to docker.io/library/vms27c-server:latest 0.3s done
+#34 DONE 1.9s
+
+#35 [server] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image vms27c-server Built 
+ Image vms27c-web Built 
+ Container vms27c-redis-1 Waiting 
+ Container vms27c-mysql-1 Waiting 
+ Container vms27c-redis-1 Healthy 
+ Container vms27c-mysql-1 Healthy 
+ Container vms27c-server-1 Starting 
+ Container vms27c-server-1 Started 
+ Container vms27c-server-1 Waiting 
+ Container vms27c-server-1 Healthy 
+ Container vms27c-web-1 Starting 
+ Container vms27c-web-1 Started 
+all healthy at check 2
+NAME              IMAGE           COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+vms27c-mysql-1    mysql:8.4.7     "docker-entrypoint.s…"   mysql     38 seconds ago   Up 36 seconds (healthy)   3306/tcp, 33060/tcp
+vms27c-redis-1    redis:8.4.0     "docker-entrypoint.s…"   redis     38 seconds ago   Up 36 seconds (healthy)   6379/tcp
+vms27c-server-1   vms27c-server   "/app/docker-entrypo…"   server    37 seconds ago   Up 18 seconds (healthy)   127.0.0.1:18095->8080/tcp, 0.0.0.0:19003->9000/tcp, [::]:19003->9000/tcp
+vms27c-web-1      vms27c-web      "/docker-entrypoint.…"   web       37 seconds ago   Up 6 seconds (healthy)    0.0.0.0:18094->80/tcp, [::]:18094->80/tcp
+2026-12-02T11:53:57.533+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `vms`: << Empty Schema >>
+2026-12-02T11:53:59.706+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `vms`, now at version v15 (execution time 00:01.910s)
+2026-12-02T11:54:01.359+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.VehicleMonitoringApplication     : Started VehicleMonitoringApplication in 6.975 seconds (process running for 7.559)
+=== seed first ===
+2026-12-02T11:54:24.321+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.deploy.DemoSeedRunner            : 演示档案 seed 完成：车队 +1/=0，车辆 +3/=0，终端 +3/=0，车队历史 +3/=0，终端绑定 +3/=0，司机 +3/=0，司机关联 +3/=0
+=== seed second ===
+2026-12-02T11:54:30.879+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.deploy.DemoSeedRunner            : 演示档案 seed 完成：车队 +0/=1，车辆 +0/=3，终端 +0/=3，车队历史 +0/=3，终端绑定 +0/=3，司机 +0/=3，司机关联 +0/=3
+=== wait 125s so backfill window starts after binding effective_from ===
+=== simulator 2026-12-02T03:56:36Z ===
+simulation: scenario runner, simulated WGS84 positions, config=.scratch\vehicle-monitoring\evidence\logs\27-supp-demo.conf
+run: id=22-20261202-115636-583-seed20261118 success=true
+send-log: C:\Users\YuanS\Documents\paper\ja\vehicle-monitoring-system\.scratch\vehicle-monitoring\evidence\logs\27-supp-demo-run\22-20261202-115636-583-seed20261118-send.tsv
+ack-log: C:\Users\YuanS\Documents\paper\ja\vehicle-monitoring-system\.scratch\vehicle-monitoring\evidence\logs\27-supp-demo-run\22-20261202-115636-583-seed20261118-ack.tsv
+summary: C:\Users\YuanS\Documents\paper\ja\vehicle-monitoring-system\.scratch\vehicle-monitoring\evidence\logs\27-supp-demo-run\22-20261202-115636-583-seed20261118-summary.tsv
+terminal: no=99000000000000000001 status=OK reason= sent=41 acks=40 remaining=0
+terminal: no=99000000000000000002 status=OK reason= sent=41 acks=40 remaining=0
+terminal: no=99000000000000000003 status=OK reason= sent=41 acks=40 remaining=0
+admin login ok role=ADMIN
+fleet DEMO-FLEET=1
+vehicle DEMO-A001=1
+
+=== 3.1 报警后轨迹点关联 ===
+alarms 1 [(1, 'OVERSPEED', 'RECOVERED', 'DEMO-A001')]
+overspeed alarm id=1
+detail 1 OVERSPEED RECOVERED driver= {'id': 1, 'name': '演示司机一', 'phone': '13800000001'} position= {'lng': 116.397395, 'lat': 39.908209, 'speedKph': 99.0, 'gpsTime': '2026-12-02T11:56:46+08:00'} start= 2026-12-02T11:56:46+08:00
+tracks raw= 34 display= 13 segments= 2
+
+=== 3.2 司机历史（事件发生时关联司机） ===
+{"driverId":1,"driverNo":"DEMO-D001","driverName":"演示司机一","phone":"13800000001","vehicleId":1,"plateNo":"DEMO-A001","effectiveFrom":"2026-12-02T11:54:24.192"}
+created driver X id=4
+{"driverId":4,"driverNo":"SUPP-DX01","driverName":"Supp Driver X","phone":"13900000009","vehicleId":1,"plateNo":"DEMO-A001","effectiveFrom":"2026-12-02T11:57:39.219"}
+vehicle bindings [(1, '2026-12-02T11:54:24.192', '2026-12-02T11:57:39.219'), (4, '2026-12-02T11:57:39.219', None)]
+driver $DRIVER_A bindings [(1, '2026-12-02T11:54:24.192', '2026-12-02T11:57:39.219')]
+
+=== 3.3 权限矩阵 ===
+fleet B=2 vehicle B001=4
+monitor login role=MONITOR leader login role=FLEET_LEADER
+vehicle counts admin=4 monitor=4 leader=3
+  GET /vehicles?fleetId=2 -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/vehicles","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  GET /vehicles/4 -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/vehicles/4","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  GET /statistics/overview?fleetId=2 -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/statistics/overview","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  POST /alarms/1/handle -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/alarms/1/handle","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  POST /commands/text -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/commands/text","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  POST /commands/text -> 400 body={"detail":"文本类型只支持 1 通知或 2 服务","instance":"/api/v1/commands/text","status":400,"title":"COMMAND_TEXT_INVALID","code":"COMMAND_TEXT_INVALID"}
+  POST /geofences -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/geofences","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  GET /admin/alarm-rules -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/admin/alarm-rules","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  GET /users -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/users","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  GET /audit/logs -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/audit/logs","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  GET /admin/track-retention -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/admin/track-retention","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+  POST /outbox/999999/redeliver -> 403 body={"detail":"没有权限访问该资源","instance":"/api/v1/outbox/999999/redeliver","status":403,"title":"FORBIDDEN","code":"FORBIDDEN"}
+
+=== summarize 2026-12-02T03:57:52Z ===
+PASS=28
+FAIL=0

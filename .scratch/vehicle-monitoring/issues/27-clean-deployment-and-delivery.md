@@ -100,3 +100,28 @@ Phase B 待执行：
 未执行：独立 Linux 单机、真实底图部署网络（key 未写入持久化配置）、两个真实来源限速验证、升级/回滚与备份恢复演练、AC01-33 全量回归。
 
 结论：AC34 及 AC01-33 全量回归未完成，本票保持 `blocked`；不得以本机 Windows 部署冒充空 Linux 单机。
+
+### 2026-12-02：本机全量回归、补充复验与部署演练（补充证据，不判 AC34）
+
+详见 [evidence/27-verification.md §8](../../evidence/27-verification.md)。
+
+已完成：
+
+- **全量自动化回归**：`mvnw.cmd -B "-Dvms.browser-tests=true" test` → BUILD SUCCESS；server 243 项（Failures 0 / Errors 0 / Skipped 6）、protocol 27 项、simulator 27 项，Playwright 46 场景全部通过；无 Testcontainers 残留。Skipped 6 为 24/25 号性能与容量 harness 的显式开关跳过。
+- **空卷部署与端到端**（独立项目 `vms27d`/`vms27c`，随机端口与凭证）：空库 14 个 migration 至 v15；非默认管理员；seed 首插/重复幂等；模拟器 3/3 终端 OK（41 sent/40 acks）。
+- **3.1 报警后轨迹点**：报警详情 `position` 与 `track_point` 同一 `gps_time` 值一致；但该点经抽稀后不在轨迹展示点中 → **FAIL**（见下）。
+- **3.2 司机历史**：改绑司机后报警快照仍为事件时司机；绑定区间按 `effective_from/effective_to` 可追溯。PASS。
+- **3.3 权限矩阵**：三角色 × 车辆/报警/统计/导出/处置/指令/围栏/账号/审计/保留期/重投/WS ticket 逐项核对，27 项 PASS。
+- **升级/回滚/备份/恢复**：重建镜像升级（`git.commit` 变化）→ `:prev` tag 回滚 → 删卷空库 → 导入 `mysqldump` 备份逐表一致 → Redis 重启 `PONG` → 项目与卷清理无残留。11 项 PASS；1 项 FAIL 为审计行随登录增加，判定口径问题非缺陷。
+- AC01-33 汇总骨架状态已按本轮实际执行回填（§2 表）。
+
+发现并修复：
+
+- 平台侧超速报警的触发点在 `track_point.alarm_flag` 上为 0，轨迹抽稀不为其设锚点，导致 AC22“关键点保留”在真实报警场景不成立。已采用方案①：`TrackQueryService` 增加窗口内报警时刻锚点（`start_time`/`last_time`/`recovered_at`，按 `fleet_id_at_event` 过滤，原始数据不改）；新增 `TrackQueryFlowTest` 用例，`TrackQueryFlowTest` 9/9 通过，端到端补充复验 `PASS=28 / FAIL=0`，浏览器回归 46 场景全通过（`27-track-anchor-test.log`、`27-supplement-rerun.log`、`27-anchor-browser.log`）。
+
+仍未执行 / 本票保持 blocked：
+
+- 独立 Linux 单机部署与全量回归（AC34）：本机为 Windows 11 + Docker Desktop。
+- 真实底图在部署网络可用（AC30）：真实 key 不写入持久化部署配置；账户额度/条款需登录控制台。
+- 两个真实来源经 Nginx 的限速分桶：单机来源均为 Docker 网关。
+- AC32 默认口径重复测量：宿主内存不足，由 24 号记录。

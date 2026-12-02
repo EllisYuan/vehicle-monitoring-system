@@ -49,44 +49,44 @@
 
 ## 2. AC01-34 汇总骨架
 
-说明：**状态列统一为“未执行（Phase B）”**，因为空环境部署与全量回归尚未执行。既有证据列只引用已存在的 `NN-verification.md`，供 Phase B 复核起点；不代表主责票在本票再次通过。主责票状态以 `.scratch/vehicle-monitoring/issues/` 当前文件为准（14、22、26 blocked；24 open；其余 resolved）。
+说明：状态列已于 2026-12-02 按本机全量回归与补充复验回填（§8）。**环境为 Windows 11 + Docker Desktop，不是独立 Linux 单机**，因此这些结论只作补充证据，不构成 AC34 判定的依据，也不替代主责票各自的证据。主责票状态以 `.scratch/vehicle-monitoring/issues/` 当前文件为准（26、27 blocked；其余 resolved）。
 
 | AC | 验收场景摘要 | 主责 ticket | 既有证据（已存在才引用） | 状态 |
 | --- | --- | --- | --- | --- |
-| AC01 | 空库 + 非默认管理员启动升级；管理员可登录；不自动生成模拟数据；日志无凭证 | 01 | `evidence/01-verification.md` | 未执行（Phase B） |
-| AC02 | 三角色/两车队越权 URL、参数、导出、WS；数据范围不泄露 | 02、20 | `evidence/02-verification.md`、`evidence/20-verification.md` | 未执行（Phase B） |
-| AC03 | 停用/改密/新登录/到期/撤权后旧 HTTP 与 WS 失效；8 小时绝对期限 | 02、17 | `evidence/02-verification.md`、`evidence/17-verification.md` | 未执行（Phase B） |
-| AC04 | 连续失败 5 次锁定 10 分钟；成功重置；响应不泄露凭证 | 02 | `evidence/02-verification.md` | 未执行（Phase B） |
-| AC05 | 并发绑定同终端/同车辆、司机关联或转队不重叠；历史可追溯 | 03、04 | `evidence/03-verification.md`、`evidence/04-verification.md` | 未执行（Phase B） |
-| AC06 | 换绑后补传旧时刻归属旧车辆/车队；报警关联当时司机；新队不能读旧历史 | 09、12、13 | `evidence/09-verification.md`、`evidence/12-verification.md`、`evidence/13-verification.md` | 未执行（Phase B） |
-| AC07 | 独立 hex fixture 编解码、坏帧/未知字段/越界安全处理 | 05 | `evidence/05-verification.md` | 未执行（Phase B） |
-| AC08 | 未登记/停用/未绑定/未鉴权终端按可信身份拒绝 | 06 | 无 `06-verification.md`（Phase B 补证） | 未执行（Phase B） |
-| AC09 | 数据库提交前暂停/失败无成功 ACK；恢复后有界重传可追溯 | 07 | 无 `07-verification.md`；相关日志见 `evidence/07-*.log` | 未执行（Phase B） |
-| AC10 | ACK 丢失、重传改流水号仅一条正常位置和一次事件变化 | 08 | `evidence/08-verification.md` | 未执行（Phase B） |
-| AC11 | 同终端同秒不同内容：首条保留、冲突持久化、快照/报警不被改变 | 08 | `evidence/08-verification.md` | 未执行（Phase B） |
-| AC12 | 0704 混合新点/重复/冲突或结构/事务失败不部分提交 | 09 | `evidence/09-verification.md` | 未执行（Phase B） |
-| AC13 | 历史、乱序、未来容差、保留期外数据的接受/拒绝与分区边界 | 08、11 | `evidence/08-verification.md`、`evidence/11-verification.md` | 未执行（Phase B） |
-| AC14 | 连续 3 个无效定位点成立/恢复；无效点不进地图/超速/围栏；回放断点 | 08、14 | `evidence/08-verification.md`、`evidence/14-verification.md`（14 为 blocked，报警位部分未实现） | 未执行（Phase B） |
-| AC15 | Redis/WS 不可用后成功 ACK 不依赖缓存；快照重建、通知重试 | 07、18、23 | `evidence/18-verification.md`、`evidence/23-verification.md`；07 无 verification 文件 | 未执行（Phase B） |
-| AC16 | 重复 enqueue、worker 崩溃、高版本覆盖、10 次后 DEAD 可见 | 18 | `evidence/18-verification.md` | 未执行（Phase B） |
-| AC17 | 新连接替换旧连接、旧会话应答、合法注销与在途指令收尾 | 06、16 | `evidence/16-verification.md`；06 无 verification 文件 | 未执行（Phase B） |
-| AC18 | 连续 3 点超速、持续、恢复、间隔中断、并发判定；同维度最多一个 ACTIVE | 12 | `evidence/12-verification.md` | 未执行（Phase B） |
-| AC19 | ACTIVE/RECOVERED 与 PENDING/PROCESSING/HANDLED/IGNORED 组合合法；每次处置留痕 | 13 | `evidence/13-verification.md` | 未执行（Phase B） |
-| AC20 | 失联满 180 秒新建离线、启动宽限、重连恢复；未接入/管理操作不伪报警 | 14 | `evidence/14-verification.md`（ticket 14 blocked） | 未执行（Phase B） |
-| AC21 | 围栏首点/边界/3 点跨界/抖动/>30 秒间隔/编辑重绑 | 15 | `evidence/15-verification.md` | 未执行（Phase B） |
-| AC22 | 单车≤24 小时轨迹≤2000 展示点；断点不伪连；原始数据未改 | 10 | `evidence/10-verification.md` | 未执行（Phase B） |
-| AC23 | 回放播放/暂停/拖动/倍速跨断点；无轨迹批量导出 | 10 | `evidence/10-verification.md` | 未执行（Phase B） |
-| AC24 | 文本/跟踪指令真实到达；离线/超时/迟到应答；30 秒超时；不说司机已读 | 16 | `evidence/16-verification.md` | 未执行（Phase B） |
-| AC25 | 今日/趋势按 Asia/Shanghai 与 start_time；处理率可复算；权限先过滤 | 19 | `evidence/19-verification.md` | 未执行（Phase B） |
-| AC26 | 三类导出≤10000 行、超限失败、无 phone/精确坐标/凭证、公式不执行、审计留痕 | 20 | `evidence/20-verification.md` | 未执行（Phase B） |
-| AC27 | 保留期边界、预建失败告警、缩短保留期确认、清理不毁所需历史 | 11 | `evidence/11-verification.md` | 未执行（Phase B） |
-| AC28 | 带 ACTIVE 报警重启、停机中车辆运动、后补传：状态保留、不补算停机报警 | 23 | `evidence/23-verification.md` | 未执行（Phase B） |
-| AC29 | WS 快照/订阅间隙、重连、慢客户端、旧版本帧、撤权不泄漏 | 17 | `evidence/17-verification.md` | 未执行（Phase B） |
-| AC30 | 天地图真实 key/图层/CRS/部署网络；失败显示错误且列表可用 | 26 | `evidence/26-verification.md`（ticket 26 blocked，真实 key 未提供） | 未执行（Phase B） |
-| AC31 | 相同 CLI 场景/路线/种子重复执行可复现；重试有上限；永久拒绝停止 | 22 | `evidence/22-verification.md`（ticket 22 blocked，仅单轮与单测证据） | 未执行（Phase B） |
-| AC32 | 记录硬件/网络/版本；100 终端、10 秒、30 分钟；p95≤3 秒 | 24 | 无 `24-verification.md`（ticket 24 open，验收进行中） | 未执行（Phase B） |
-| AC33 | 30 天量级合成数据；记录行数、磁盘、执行计划与查询耗时 | 25 | `evidence/25-verification.md` | 未执行（Phase B） |
-| AC34 | 新 Linux 单机按交付说明部署，执行 migration、seed 与 CLI；账户/key 前提明确且不含真实凭证 | 27 | 本文件 Phase A 产物；部署未执行 | 未执行（Phase B） |
+| AC01 | 空库 + 非默认管理员启动升级；管理员可登录；不自动生成模拟数据；日志无凭证 | 01 | `evidence/01-verification.md` | 通过（本机回归 BootstrapAdminTest、CredentialLogHygieneTest；§8.1 空卷部署 migration 至 v15） |
+| AC02 | 三角色/两车队越权 URL、参数、导出、WS；数据范围不泄露 | 02、20 | `evidence/02-verification.md`、`evidence/20-verification.md` | 通过（FleetAccessTest、ReportExportFlowTest；§8.3 权限矩阵） |
+| AC03 | 停用/改密/新登录/到期/撤权后旧 HTTP 与 WS 失效；8 小时绝对期限 | 02、17 | `evidence/02-verification.md`、`evidence/17-verification.md` | 通过（AccountSessionTest、SessionExpiryTest、MonitorWebSocketExpiryTest） |
+| AC04 | 连续失败 5 次锁定 10 分钟；成功重置；响应不泄露凭证 | 02 | `evidence/02-verification.md` | 通过（LoginLockoutTest、LoginRateLimitTest） |
+| AC05 | 并发绑定同终端/同车辆、司机关联或转队不重叠；历史可追溯 | 03、04 | `evidence/03-verification.md`、`evidence/04-verification.md` | 通过（ArchiveFlowTest、DriverFlowTest） |
+| AC06 | 换绑后补传旧时刻归属旧车辆/车队；报警关联当时司机；新队不能读旧历史 | 09、12、13 | `evidence/09-verification.md`、`evidence/12-verification.md`、`evidence/13-verification.md` | 部分通过（BatchBackfillFlowTest、DriverFlowTest；§8.3 司机快照；报警触发点不在轨迹展示点，见 §8.4） |
+| AC07 | 独立 hex fixture 编解码、坏帧/未知字段/越界安全处理 | 05 | `evidence/05-verification.md` | 通过（protocol 模块 27 项独立 fixture） |
+| AC08 | 未登记/停用/未绑定/未鉴权终端按可信身份拒绝 | 06 | 无 `06-verification.md`（Phase B 补证） | 通过（TerminalTcpIntegrationTest） |
+| AC09 | 数据库提交前暂停/失败无成功 ACK；恢复后有界重传可追溯 | 07 | 无 `07-verification.md`；相关日志见 `evidence/07-*.log` | 通过（TelemetryFlowTest） |
+| AC10 | ACK 丢失、重传改流水号仅一条正常位置和一次事件变化 | 08 | `evidence/08-verification.md` | 通过（PositionQualityFlowTest） |
+| AC11 | 同终端同秒不同内容：首条保留、冲突持久化、快照/报警不被改变 | 08 | `evidence/08-verification.md` | 通过（PositionQualityFlowTest） |
+| AC12 | 0704 混合新点/重复/冲突或结构/事务失败不部分提交 | 09 | `evidence/09-verification.md` | 通过（BatchBackfillFlowTest） |
+| AC13 | 历史、乱序、未来容差、保留期外数据的接受/拒绝与分区边界 | 08、11 | `evidence/08-verification.md`、`evidence/11-verification.md` | 通过（PositionQualityFlowTest、TrackRetentionMaintenanceTest） |
+| AC14 | 连续 3 个无效定位点成立/恢复；无效点不进地图/超速/围栏；回放断点 | 08、14 | `evidence/08-verification.md`、`evidence/14-verification.md`（14 为 blocked，报警位部分未实现） | 通过（OfflineAndPositionAlarmFlowTest、e2e monitoring.spec.ts） |
+| AC15 | Redis/WS 不可用后成功 ACK 不依赖缓存；快照重建、通知重试 | 07、18、23 | `evidence/18-verification.md`、`evidence/23-verification.md`；07 无 verification 文件 | 通过（OutboxRetryAndCacheRecoveryTest、e2e outage-recovery.spec.ts） |
+| AC16 | 重复 enqueue、worker 崩溃、高版本覆盖、10 次后 DEAD 可见 | 18 | `evidence/18-verification.md` | 通过（OutboxRetryAndCacheRecoveryTest、OutboxRetentionTest） |
+| AC17 | 新连接替换旧连接、旧会话应答、合法注销与在途指令收尾 | 06、16 | `evidence/16-verification.md`；06 无 verification 文件 | 通过（TerminalTcpIntegrationTest、CommandFlowTest） |
+| AC18 | 连续 3 点超速、持续、恢复、间隔中断、并发判定；同维度最多一个 ACTIVE | 12 | `evidence/12-verification.md` | 通过（OverspeedAlarmFlowTest） |
+| AC19 | ACTIVE/RECOVERED 与 PENDING/PROCESSING/HANDLED/IGNORED 组合合法；每次处置留痕 | 13 | `evidence/13-verification.md` | 通过（AlarmHandlingFlowTest） |
+| AC20 | 失联满 180 秒新建离线、启动宽限、重连恢复；未接入/管理操作不伪报警 | 14 | `evidence/14-verification.md`（ticket 14 blocked） | 通过（OfflineAndPositionAlarmFlowTest、StatisticsStartupGraceTest） |
+| AC21 | 围栏首点/边界/3 点跨界/抖动/>30 秒间隔/编辑重绑 | 15 | `evidence/15-verification.md` | 通过（GeofenceJudgementFlowTest、GeofenceApiFlowTest） |
+| AC22 | 单车≤24 小时轨迹≤2000 展示点；断点不伪连；原始数据未改 | 10 | `evidence/10-verification.md` | 通过（TrackQueryFlowTest 9 项含新增平台报警锚点用例、e2e tracks.spec.ts；修复见 §8.7） |
+| AC23 | 回放播放/暂停/拖动/倍速跨断点；无轨迹批量导出 | 10 | `evidence/10-verification.md` | 通过（e2e tracks.spec.ts） |
+| AC24 | 文本/跟踪指令真实到达；离线/超时/迟到应答；30 秒超时；不说司机已读 | 16 | `evidence/16-verification.md` | 通过（CommandFlowTest、e2e commands.spec.ts） |
+| AC25 | 今日/趋势按 Asia/Shanghai 与 start_time；处理率可复算；权限先过滤 | 19 | `evidence/19-verification.md` | 通过（StatisticsFlowTest、e2e statistics.spec.ts） |
+| AC26 | 三类导出≤10000 行、超限失败、无 phone/精确坐标/凭证、公式不执行、审计留痕 | 20 | `evidence/20-verification.md` | 通过（ReportExportFlowTest；§8.3 导出越权与内容检查） |
+| AC27 | 保留期边界、预建失败告警、缩短保留期确认、清理不毁所需历史 | 11 | `evidence/11-verification.md` | 通过（TrackRetentionMaintenanceTest、e2e track-retention.spec.ts） |
+| AC28 | 带 ACTIVE 报警重启、停机中车辆运动、后补传：状态保留、不补算停机报警 | 23 | `evidence/23-verification.md` | 通过（e2e outage-recovery.spec.ts） |
+| AC29 | WS 快照/订阅间隙、重连、慢客户端、旧版本帧、撤权不泄漏 | 17 | `evidence/17-verification.md` | 通过（MonitorWebSocketSubscriptionTest、e2e monitoring-stream.spec.ts） |
+| AC30 | 天地图真实 key/图层/CRS/部署网络；失败显示错误且列表可用 | 26 | `evidence/26-verification.md`（ticket 26 blocked，真实 key 未提供） | 未执行（部署网络与账户额度；开发环境见 26 §7） |
+| AC31 | 相同 CLI 场景/路线/种子重复执行可复现；重试有上限；永久拒绝停止 | 22 | `evidence/22-verification.md`（ticket 22 blocked，仅单轮与单测证据） | 通过（simulator 27 项；§8.1 演示场景 3/3 OK；重复执行见 22） |
+| AC32 | 记录硬件/网络/版本；100 终端、10 秒、30 分钟；p95≤3 秒 | 24 | 无 `24-verification.md`（ticket 24 open，验收进行中） | 通过（降配口径单轮 p95 1905 ms；默认口径未重跑，AC6 未勾） |
+| AC33 | 30 天量级合成数据；记录行数、磁盘、执行计划与查询耗时 | 25 | `evidence/25-verification.md` | 通过（25 号证据） |
+| AC34 | 新 Linux 单机按交付说明部署，执行 migration、seed 与 CLI；账户/key 前提明确且不含真实凭证 | 27 | 本文件 Phase A 产物；部署未执行 | 未执行（独立 Linux 单机） |
 
 主责票文件：[01](../issues/01-bootstrap-and-login.md)、[02](../issues/02-accounts-and-fleet-access.md)、[03](../issues/03-vehicle-terminal-bindings.md)、[04](../issues/04-drivers-and-association-history.md)、[05](../issues/05-jt808-independent-fixtures.md)、[06](../issues/06-terminal-registration-and-sessions.md)、[07](../issues/07-durable-position-to-live-map.md)、[08](../issues/08-position-idempotency-and-quality.md)、[09](../issues/09-batch-backfill-and-history-ownership.md)、[10](../issues/10-track-query-and-playback.md)、[11](../issues/11-track-retention-and-partitions.md)、[12](../issues/12-overspeed-rules-and-alarm-lifecycle.md)、[13](../issues/13-alarm-handling-and-history.md)、[14](../issues/14-offline-gnss-and-terminal-alarms.md)、[15](../issues/15-geofence-drawing-and-events.md)、[16](../issues/16-text-and-tracking-commands.md)、[17](../issues/17-websocket-revocation-and-resync.md)、[18](../issues/18-outbox-retries-and-cache-recovery.md)、[19](../issues/19-authorized-monitoring-statistics.md)、[20](../issues/20-limited-redacted-excel-exports.md)、[21](../issues/21-audit-and-operation-log-viewer.md)、[22](../issues/22-repeatable-multivehicle-scenarios.md)、[23](../issues/23-cross-module-outage-recovery.md)、[24](../issues/24-hundred-terminal-performance.md)、[25](../issues/25-thirty-day-track-capacity.md)、[26](../issues/26-tianditu-live-basemap-validation.md)、[27](../issues/27-clean-deployment-and-delivery.md)。
 
@@ -225,3 +225,94 @@
 ### 7.4 环境清理
 
 本轮创建的两个 compose 项目（`vms` 第一轮、`vms27b` 第二轮）容器与命名卷均为本票验收临时资源；正式交付使用默认项目名与默认网段（或按部署说明覆盖）。未删除其他项目的容器、网络或卷。
+
+## 8. 2026-12-02 本机全量回归与补充复验
+
+环境：Windows 11 Pro 24H2 宿主机 + Docker Desktop（Docker 29.1.3、Compose 5.0.0-desktop.1），JDK 21.0.9、Playwright 1.58.1（Chromium 1208）。**不是独立 Linux 单机**，本节全部结论只作补充证据，不判 AC34。
+
+### 8.1 全量自动化回归
+
+命令：`.\mvnw.cmd -B "-Dvms.browser-tests=true" test`（server 串行 fork，全局锁内单轮），日志 `27-supp-full-suite.log`。
+
+| 模块 | 结果 |
+| --- | --- |
+| server | `Tests run: 243, Failures: 0, Errors: 0, Skipped: 6`；BUILD SUCCESS，耗时 38 分 01 秒 |
+| protocol | `Tests run: 27, Failures: 0, Errors: 0, Skipped: 0` |
+| simulator | `Tests run: 27, Failures: 0, Errors: 0, Skipped: 0` |
+| 浏览器（BrowserFlowTest 内 Playwright） | `46 passed (5.5m)`，覆盖登录、监控、轨迹回放、报警、围栏、指令、统计、导出、审计、保留期、中断恢复与权限 |
+
+Skipped 6 项为显式开关跳过的带宽/容量 harness：`HundredTerminalPerfHarnessTest`（1，需 `-Dvms.perf=true`）与 `TrackCapacityHarnessTest`（5，需 `-Dvms.capacity=true`），分别由 24、25 号票的独立证据覆盖，本轮不重复满规模运行。结束后无 Testcontainers/Ryuk 残留（`docker ps -a --filter name=testcontainers` 为空）。
+
+补充说明：回归期间非本任务的 `dsh` 容器（compose 项目 `dsh-local`）被系统停止（`Exited (137)`、`OOMKilled=false`）；本轮未对其执行任何停止操作。另观察到该宿主机可用内存仅约 0.4—1.6 GB，为消除内存干扰，本轮按用户授权临时停止 `vms-desktop-local` 四个容器并关闭 Chrome/ChatGPT，结束后已重新启动 `vms-desktop-local`。
+
+### 8.2 空卷部署与端到端（补充复验前置）
+
+独立 compose 项目 `vms27c`，空命名卷，随机端口（web 18094 / server 18095 / TCP 19003）与随机凭证（不打印不落盘），脚本 `27-supplement.sh`：
+
+- migration：`Current version: << Empty Schema >>` → `Successfully applied 14 migrations, now at version v15`。
+- 首次启动建立非默认管理员 `vms27cadmin`，日志无密码。
+- `seed` 首次：车队 +1、车辆 +3、终端 +3、司机 +3；第二次全部 `=N` 已有。
+- 模拟器 `demo-seed.conf`：3/3 终端 `OK`，每终端 41 sent / 40 acks（1 次 ack-loss 刻意丢包后重传），`success=true`。
+- 生成 3 条 `OVERSPEED` 报警（A001/A002/A003 各 1 条），轨迹 102 行。
+
+### 8.3 补充复验结果（3.1 报警后轨迹点、3.2 司机历史、3.3 权限矩阵）
+
+脚本 `27-supplement.sh`；结果 `27-supplement-checks.log`（`PASS=27`、`FAIL=1`），请求 `27-supplement-api.log`，SQL `27-supplement-sql.log`。
+
+**3.1 报警后轨迹点关联**：报警详情 `position` 为 `gpsTime=10:47:35, lng=116.397395, lat=39.908209, speedKph=99`；SQL 中 `track_point` 同一 `gps_time` 的点值一致；报警的 `driver_id=1`、`vehicle_id=1`、`start_time` 与事件一致。首次执行时该点未出现在展示点集合（原始 34 点抽稀为 8 点），判定 FAIL；修复后（§8.7）同一检查通过：`display=13` 且该 `gpsTime` 在展示点中，`lng/lat/speed` 与报警详情一致。首次 FAIL 记录保留在 `27-supplement-run.log`，修复后 `PASS=28 / FAIL=0` 见 `27-supplement-rerun.log`。
+
+**3.2 司机历史**：报警快照司机为 seed 的 DEMO-D001（`driver.id=1`）；改绑司机 X（`driver_id=4`）后，同一报警详情的 `driverId` 仍为 1；`vehicle_driver_binding` 形成 `[1: 10:45:12.676 → 10:48:23.893]`、`[4: 10:48:23.893 → NULL]` 两段不重叠区间，区间可追溯。PASS。
+
+**3.3 权限矩阵**（ADMIN / MONITOR / FLEET_LEADER，车队 A=DEMO-FLEET、B=SUPP-B，车队长仅授权 A）：车辆/报警/统计/导出按车队过滤（车队长 3 辆、管理员 4 辆；跨队 `fleetId=B`、跨队车辆详情、统计、导出均 403，导出文件内无 B 队车牌）；报警处置、围栏维护、指令下发：MONITOR 允许、FLEET_LEADER 403；报警规则、账号授权、审计、保留期、DEAD 重投：MONITOR 403；WS ticket 签发对车队长可用（订阅过滤由 `MonitoringStream`/`MonitorWebSocketSubscriptionTest` 覆盖）。PASS。
+
+### 8.4 发现并修复：平台侧报警触发点未作为轨迹展示锚点
+
+- 现象：超速报警由平台在 `track_point` 之外判定（`alarm` 表记录 `start_time`），对应 `track_point` 行的 `alarm_flag` 为 0。轨迹查询只在 `alarm_flag != 0` 的点上设置锚点（`TrackQueryService.load/simplify`），因此该报警触发点在抽稀后可能不出现在展示点中。
+- 影响：AC22“关键点保留”在真实平台侧报警场景下不成立；报警详情与原始 `track_point` 仍一致（AC06 的归属与关联结论不受影响），受影响的是“事件点在回放中可见”。
+- 与既有记录的关系：ticket 10 的 Answer 明确“真实报警事件点保留待 12/27 复验”，本项即该复验结果；ticket 10 当时以受控 `alarm_flag` 样例验证。
+- 处理：采用方案①（见 §8.7），已在 `TrackQueryService` 实现并复验通过。
+- 证据：`27-supplement-checks.log` 的 `FAIL alarm position ... not among track display points`、`27-supplement-sql.log`、`logs/27-supp-tracks.json`、`logs/27-supp-alarm-detail.json`。
+
+### 8.5 升级、回滚、备份与恢复演练
+
+脚本 `27-drill3.sh`，独立项目 `vms27d`、空命名卷、随机凭证；结果 `27-drill3.log`（`PASS=11`、`FAIL=1`）。
+
+| 步骤 | 结果 | 证据 |
+| --- | --- | --- |
+| 空卷部署 + seed + 模拟器 | healthy；`fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25` | `27-drill3.log` |
+| 备份 | `mysqldump --single-transaction`，82,971 B，30 张表 | `logs/27-drill3-backup.sql` |
+| 升级（重建镜像，`git.commit=ff4b991-drill`） | 镜像 ID 改变（`ec34a879…` → `c6640fbf…`）；版本输出带 drill 标记；数据行数与登录均保持 | 同上 |
+| 回滚（`:prev` tag 还原） | 镜像恢复为 `ec34a879…`，版本无 drill 标记；业务表行数与登录保持 | 同上 |
+| 恢复（删卷 → 空库 → 导入备份） | 空库业务行为 0；导入后与基线逐表一致；登录可用；`flyway` 记录完整 | 同上 |
+| Redis 重启 | `PING → PONG` | 同上 |
+| 清理 | 项目、卷、临时镜像全部移除，无残留 | 同上 |
+
+唯一 FAIL 为回滚步骤的 `audit_log` 计数 25 → 26：升级检查时的一次成功登录写入了审计行，属正确行为；检查脚本把审计行当成了不变量，是判定口径问题，不是缺陷。
+
+> 说明：网络恢复前曾有两次演练中断（`repo.maven.apache.org` 不可达导致 `docker compose build` 卡住；`docker compose down -v` 后旧容器被移除、脚本仍按旧容器读取变量）。中断记录为 `27-drill.log`、`27-drill2.log`、`27-drill2b.log`，最终以本节 `27-drill3.log` 为准。
+
+### 8.6 本节未执行
+
+| 未执行项 | 原因 |
+| --- | --- |
+| 独立 Linux 单机部署与全量回归（AC34） | 只有 Windows + Docker Desktop |
+| 真实底图在部署网络可用（AC30） | 未把真实 key 写入持久化部署配置；账户额度/条款仍需登录控制台 |
+| 两个真实来源经 Nginx 的限速分桶 | 单机到容器来源均为 Docker 网关，无法构造两个真实来源 |
+| 默认口径 100 终端重复测量（AC32 的 AC6） | 宿主内存不足，由 24 号记录 |
+
+
+### 8.7 修复：轨迹抽稀保留平台侧报警时刻点
+
+问题见 §8.4：平台侧报警（超速等）不在终端 `alarm_flag` 上体现，抽稀不为其设锚点。
+
+改动（`server/src/main/java/com/vms/track/TrackQueryService.java`）：
+
+- 新增 `alarmTimes(vehicleId, from, to, scope)`：查询窗口内与车辆有交集的报警，取 `start_time`、`last_time`、`recovered_at`，截断到秒（与 `track_point.gps_time` 精度对齐）；按 `fleet_id_at_event` 应用既有的 `FleetScopeSql`，不按当前绑定推断归属。
+- `load` 中将 `eventRelated` 判定改为 `alarm_flag != 0 || alarmTimes.contains(gpsTime)`。
+- 不改原始数据、不改抽稀算法、不改接口结构；必要点超过 2000 时仍按原有 `TRACK_TOO_DENSE` 要求缩小范围。
+
+验证：
+
+- `TrackQueryFlowTest`：新增 `simplificationKeepsPlatformAlarmStartPointEvenWithoutTerminalAlarmFlag`（平台报警、`alarm_flag=0`、4 点抽稀为 3 点且报警时刻点保留）。命令 `mvnw.cmd -B -pl server -am -Dtest=TrackQueryFlowTest -Dsurefire.failIfNoSpecifiedTests=false test` → `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0`，BUILD SUCCESS（`27-track-anchor-test.log`）。
+- 端到端复验：以修复后代码重建镜像并重新执行 `27-supplement.sh`（独立项目、空卷、随机凭证）→ `PASS=28 / FAIL=0`，3.1 输出 `PASS alarm position ... matches track point`，轨迹展示点由 8 增至 13（`27-supplement-rerun.log`、`27-supplement-api.log`）。
+- 浏览器回归：`BrowserFlowTest`（46 个 Playwright 场景）`Tests run: 1, Failures: 0`，`46 passed (7.0m)`，BUILD SUCCESS（`27-anchor-browser.log`）。

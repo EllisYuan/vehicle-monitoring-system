@@ -1,0 +1,46 @@
+=== 27 drill2b start 2026-12-02T03:01:05Z ===
+network repo.maven.apache.org: 000
+
+=== 2. 升级（同一镜像容器重建）完成态取证 ===
+error while interpolating services.mysql.environment.MYSQL_ROOT_PASSWORD: required variable MYSQL_ROOT_PASSWORD is missing a value: MYSQL_ROOT_PASSWORD is required
+FAIL healthy after recreate
+after recreate counts: 
+FAIL  recreate keeps row counts expected=fleet=2,vehicle=4,terminal=3,driver=4,track=102,alarm=1,audit=42 actual=
+FAIL  recreate keeps admin login expected=yes actual=
+error while interpolating services.mysql.environment.MYSQL_USER: required variable VMS_DB_USERNAME is missing a value: VMS_DB_USERNAME is required
+after recreate version: 
+FAIL  recreate uses same image expected=sha256:9c3c64369df693b03d97f4e3ab84f21cf55456c40d48478593d2a831d49cbecb actual=
+
+=== 3. 回滚（镜像 tag 切换后重建） ===
+error while interpolating services.mysql.environment.MYSQL_USER: required variable VMS_DB_USERNAME is missing a value: VMS_DB_USERNAME is required
+FAIL healthy after rollback
+after rollback counts: 
+FAIL  rollback keeps row counts expected=fleet=2,vehicle=4,terminal=3,driver=4,track=102,alarm=1,audit=42 actual=
+FAIL  rollback keeps admin login expected=yes actual=
+error while interpolating services.server.environment.VMS_DB_USERNAME: required variable VMS_DB_USERNAME is missing a value: VMS_DB_USERNAME is required
+after rollback version: 
+FAIL  rollback restores :prev image expected=sha256:9c3c64369df693b03d97f4e3ab84f21cf55456c40d48478593d2a831d49cbecb actual=
+
+=== 4. 备份与恢复 ===
+backup size=0 bytes sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+backup CREATE TABLE count=0
+time="2026-12-02T11:13:58+08:00" level=warning msg="Warning: No resource found to remove for project \"vms27c\"."
+error while interpolating services.server.environment.VMS_DB_USERNAME: required variable VMS_DB_USERNAME is missing a value: VMS_DB_USERNAME is required
+FAIL healthy after empty-db start
+empty-db counts: 
+FAIL  empty DB has no demo vehicles expected=0 actual=
+Error response from daemon: No such container: vms27c-mysql-1
+restored counts: 
+FAIL  restore reproduces row counts expected=fleet=2,vehicle=4,terminal=3,driver=4,track=102,alarm=1,audit=42 actual=
+FAIL  restore keeps admin login expected=yes actual=
+
+=== 5. Redis 重启可用 ===
+no such service: redis
+
+=== 6. 清理本轮 compose 项目与命名卷 ===
+time="2026-12-02T11:20:37+08:00" level=warning msg="Warning: No resource found to remove for project \"vms27c\"."
+leftover containers: 
+leftover volumes: 
+=== 27 drill2b end 2026-12-02T03:20:37Z ===
+PASS=0
+FAIL=12
