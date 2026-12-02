@@ -186,6 +186,28 @@ class TrackQueryFlowTest {
         assertThat(view.path("segments").get(2).path("points").get(0).path("lng").asDouble()).isEqualTo(121.3004);
     }
     @Test
+    void simplificationKeepsPlatformAlarmStartPointEvenWithoutTerminalAlarmFlag() throws Exception {
+        String admin = login(ADMIN_NAME, ADMIN_PASSWORD);
+        Bound bound = boundVehicle(admin);
+        LocalDate day = businessToday().minusDays(1);
+        // 平台侧超速报警：终端 alarm_flag 为 0，事件由平台在报警时刻判定
+        insertPoints(bound, day.atTime(11, 0, 0), 4, 0L);
+        insertPlatformAlarm(bound, day.atTime(11, 0, 1));
+
+        JsonNode view = read(admin, bound.vehicleId(), day.atTime(11, 0), day.atTime(11, 5));
+
+        assertThat(view.path("rawPointCount").asInt()).isEqualTo(4);
+        assertThat(view.path("displayPointCount").asInt()).isEqualTo(3);
+        JsonNode points = view.path("segments").get(0).path("points");
+        assertThat(points.get(1).path("eventRelated").asBoolean()).isTrue();
+        assertThat(points.get(1).path("gpsTime").asText())
+                .isEqualTo(day.atTime(11, 0, 1).atZone(ClockConfig.BUSINESS_ZONE).toOffsetDateTime()
+                        .format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        assertThat(jdbc.queryForObject("SELECT alarm_flag FROM track_point WHERE vehicle_id = ? AND gps_time = ?",
+                Long.class, bound.vehicleId(), day.atTime(11, 0, 1))).isZero();
+    }
+
+    @Test
     void simplificationKeepsEventRelatedPointOnStraightLine() throws Exception {
         String admin = login(ADMIN_NAME, ADMIN_PASSWORD);
         Bound bound = boundVehicle(admin);
@@ -316,6 +338,16 @@ class TrackQueryFlowTest {
                 VALUES (?, ?, ?, ?, ?, ?, ?, 10.0, 90, ?, 3, ?, 'HISTORY', ?, ?)
                 """, bound.terminalId(), bound.vehicleId(), bound.fleetId(), gpsTime, gpsTime,
                 lng, lat, alarmFlag, locateState, "0".repeat(64), new byte[]{1});
+    }
+
+    /** 平台侧报警：告警维度与终端 flag 无关，只用于验证轨迹锚点与归属。 */
+    private void insertPlatformAlarm(Bound bound, LocalDateTime startTime) {
+        jdbc.update("""
+                INSERT INTO alarm (vehicle_id, terminal_id, fleet_id_at_event, source, alarm_type,
+                    condition_state, handle_status, start_time, last_time, created_at, updated_at)
+                VALUES (?, ?, ?, 'PLATFORM', 'OVERSPEED', 'ACTIVE', 'PENDING', ?, ?, ?, ?)
+                """, bound.vehicleId(), bound.terminalId(), bound.fleetId(),
+                startTime, startTime, startTime, startTime);
     }
 
     private String login(String username, String password) throws Exception {

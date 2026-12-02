@@ -13,10 +13,13 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -118,6 +121,8 @@ public class TrackQueryService {
         args.add(from);
         args.add(to);
         String scopeWhere = FleetScopeSql.where("fleet_id_at_event", scope, args);
+        // 平台侧报警（超速、离线等）不在终端 alarm_flag 上体现，需按报警时刻补锚点，否则抽稀可能丢掉事件点
+        Set<LocalDateTime> alarmTimes = alarmTimes(vehicleId, from, to, scope);
         String sql = "SELECT gps_time, lng, lat, speed, direction, alarm_flag, locate_state FROM track_point PARTITION ("
                 + String.join(",", names) + ") WHERE vehicle_id = ? AND gps_time >= ? AND gps_time <= ? AND "
                 + scopeWhere + " ORDER BY gps_time, id";
@@ -126,11 +131,45 @@ public class TrackQueryService {
             BigDecimal lat = rs.getBigDecimal("lat");
             String state = rs.getString("locate_state");
             boolean valid = "VALID".equals(state) && lng != null && lat != null;
-            return new RawPoint(rs.getObject("gps_time", LocalDateTime.class),
+            LocalDateTime gpsTime = rs.getObject("gps_time", LocalDateTime.class);
+            boolean eventRelated = rs.getLong("alarm_flag") != 0 || alarmTimes.contains(gpsTime);
+            return new RawPoint(gpsTime,
                     lng == null ? null : lng.doubleValue(), lat == null ? null : lat.doubleValue(),
                     rs.getBigDecimal("speed").doubleValue(), rs.getInt("direction"),
-                    rs.getLong("alarm_flag") != 0, valid);
+                    eventRelated, valid);
         }, args.toArray());
+    }
+
+    /**
+     * 查询窗口内与车辆有交集报警的起始、最近与恢复时刻（截断到秒，与 track_point.gps_time 对齐）。
+     * 按事件发生时的车队归属过滤，不按当前绑定推断。
+     */
+    private Set<LocalDateTime> alarmTimes(long vehicleId, LocalDateTime from, LocalDateTime to, FleetScope scope) {
+        List<Object> args = new ArrayList<>();
+        args.add(vehicleId);
+        String scopeWhere = FleetScopeSql.where("fleet_id_at_event", scope, args);
+        args.add(to);
+        args.add(from);
+        String sql = "SELECT start_time, last_time, recovered_at FROM alarm WHERE vehicle_id = ? AND "
+                + scopeWhere + " AND start_time <= ? AND COALESCE(recovered_at, last_time) >= ?";
+        Set<LocalDateTime> times = new HashSet<>();
+        jdbc.query(sql, rs -> {
+            addAlarmTime(times, rs.getObject("start_time", LocalDateTime.class), from, to);
+            addAlarmTime(times, rs.getObject("last_time", LocalDateTime.class), from, to);
+            addAlarmTime(times, rs.getObject("recovered_at", LocalDateTime.class), from, to);
+        }, args.toArray());
+        return times;
+    }
+
+    private static void addAlarmTime(Set<LocalDateTime> times, LocalDateTime value,
+                                     LocalDateTime from, LocalDateTime to) {
+        if (value == null) {
+            return;
+        }
+        LocalDateTime second = value.truncatedTo(ChronoUnit.SECONDS);
+        if (!second.isBefore(from) && !second.isAfter(to)) {
+            times.add(second);
+        }
     }
 
     private Segmented segment(List<RawPoint> rows) {
