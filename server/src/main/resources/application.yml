@@ -8,6 +8,11 @@ spring:
     url: ${VMS_DB_URL:jdbc:mysql://127.0.0.1:3307/vms?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false}
     username: ${VMS_DB_USERNAME:vms}
     password: ${VMS_DB_PASSWORD:}
+  task:
+    scheduling:
+      pool:
+        # outbox 两个任务、指令超时、离线扫描与每日分区维护互不挤占
+        size: 4
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -15,6 +20,8 @@ spring:
     redis:
       host: ${VMS_REDIS_HOST:127.0.0.1}
       port: ${VMS_REDIS_PORT:6380}
+      connect-timeout: 1s
+      timeout: 1s
 
 sa-token:
   token-name: satoken
@@ -38,6 +45,23 @@ sa-token:
     timeout: 5s
 
 vms:
+  access:
+    # JT/T 808 TCP listener；容器内需要对外提供服务时显式改为 0.0.0.0
+    tcp-port: ${VMS_TCP_PORT:9000}
+    bind-address: ${VMS_TCP_BIND_ADDRESS:127.0.0.1}
+  seed:
+    # 仅由 seed 命令以 --vms.seed.demo=true 开启；与 migration、正常启动分离
+    demo: ${VMS_SEED_DEMO:false}
+  security:
+    client-address:
+      # 默认不信任任何转发头；只有直接来源命中受信代理时才读取客户端地址
+      trust-forwarded-headers: ${VMS_TRUST_FORWARDED_HEADERS:false}
+      # 逗号分隔的地址或 CIDR，例如 172.28.0.10/32
+      trusted-proxies: ${VMS_TRUSTED_PROXIES:}
+  alarm:
+    # 离线扫描间隔与启动宽限；宽限避免应用重启造成批量误报
+    offline-scan-interval-ms: 10000
+    offline-scan-initial-delay-ms: 180000
   bootstrap-admin:
     username: ${VMS_BOOTSTRAP_ADMIN_USERNAME:}
     password: ${VMS_BOOTSTRAP_ADMIN_PASSWORD:}
@@ -48,3 +72,6 @@ vms:
     # 来源速率限制（工程补充，避免凭证猜测与锁定滥用）
     rate-limit-max-attempts: 20
     rate-limit-window-seconds: 60
+  statistics:
+    # “启动待确认”宽限（秒）；生产默认 180，与离线判定宽限一致
+    startup-grace-seconds: ${VMS_STATISTICS_STARTUP_GRACE_SECONDS:180}

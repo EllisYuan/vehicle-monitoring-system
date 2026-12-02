@@ -1,0 +1,35 @@
+=== compose up 2026-11-20T09:45:33Z ===
+ Network vms_vms Creating 
+ Network vms_vms Created 
+ Volume vms_redis-data Creating 
+ Volume vms_redis-data Created 
+ Volume vms_mysql-data Creating 
+ Volume vms_mysql-data Created 
+ Container vms-redis-1 Creating 
+ Container vms-mysql-1 Creating 
+ Container vms-mysql-1 Created 
+ Container vms-redis-1 Created 
+ Container vms-server-1 Creating 
+ Container vms-server-1 Created 
+ Container vms-web-1 Creating 
+ Container vms-web-1 Created 
+ Container vms-mysql-1 Starting 
+ Container vms-redis-1 Starting 
+ Container vms-mysql-1 Started 
+ Container vms-redis-1 Started 
+ Container vms-mysql-1 Waiting 
+ Container vms-redis-1 Waiting 
+ Container vms-redis-1 Healthy 
+ Container vms-mysql-1 Healthy 
+ Container vms-server-1 Starting 
+ Container vms-server-1 Started 
+ Container vms-server-1 Waiting 
+ Container vms-server-1 Healthy 
+ Container vms-web-1 Starting 
+ Container vms-web-1 Started 
+=== compose ps ===
+NAME           IMAGE         COMMAND                  SERVICE   CREATED          STATUS                            PORTS
+vms-mysql-1    mysql:8.4.7   "docker-entrypoint.s…"   mysql     29 seconds ago   Up 31 seconds (healthy)           3306/tcp, 33060/tcp
+vms-redis-1    redis:8.4.0   "docker-entrypoint.s…"   redis     29 seconds ago   Up 31 seconds (healthy)           6379/tcp
+vms-server-1   vms-server    "/app/docker-entrypo…"   server    29 seconds ago   Up 15 seconds (healthy)           127.0.0.1:18091->8080/tcp, 0.0.0.0:19001->9000/tcp, [::]:19001->9000/tcp
+vms-web-1      vms-web       "/docker-entrypoint.…"   web       29 seconds ago   Up 3 seconds (health: starting)   0.0.0.0:18090->80/tcp, [::]:18090->80/tcp

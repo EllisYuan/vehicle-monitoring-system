@@ -39,10 +39,10 @@ export const router = createRouter({
     {
       path: '/monitor/tracks',
       name: 'tracks',
-      component: PlaceholderView,
+      component: () => import('../features/tracks/views/TrackPlaybackView.vue'),
       meta: {
         title: '轨迹回放',
-        description: '按车辆与时间范围查询轨迹、分段与回放将在轨迹任务中交付。',
+        description: '按车辆与时间范围查询单车轨迹，按断点分段并支持播放、暂停、拖动与倍速回放。',
         area: 'monitoring',
         ticket: '10 单车轨迹查询与回放',
       },
@@ -50,10 +50,10 @@ export const router = createRouter({
     {
       path: '/monitor/alarms',
       name: 'alarms',
-      component: PlaceholderView,
+      component: () => import('../features/alarms/views/AlarmListView.vue'),
       meta: {
         title: '报警管理',
-        description: '报警列表、详情与处置将在报警任务中交付；车队长只读查看授权范围。',
+        description: '报警列表、详情与处置；车队长只读查看授权范围。',
         area: 'monitoring',
         ticket: '13 报警处置闭环',
       },
@@ -61,7 +61,7 @@ export const router = createRouter({
     {
       path: '/monitor/geofences',
       name: 'geofences',
-      component: PlaceholderView,
+      component: () => import('../features/geofences/views/GeofenceView.vue'),
       meta: {
         title: '电子围栏',
         description: '围栏绘制、车辆绑定与进出事件在围栏任务中交付，仅管理员和监控员可操作。',
@@ -73,22 +73,20 @@ export const router = createRouter({
     {
       path: '/monitor/commands',
       name: 'commands',
-      component: PlaceholderView,
+      component: () => import('../features/commands/views/CommandListView.vue'),
       meta: {
         title: '指令记录',
-        description: '文本与临时跟踪指令的提交、应答与超时在指令任务中交付，车队长不可下发。',
         area: 'monitoring',
         roles: ['ADMIN', 'MONITOR'] satisfies RoleCode[],
-        ticket: '16 文本与临时跟踪指令',
       },
     },
     {
       path: '/monitor/stats',
       name: 'stats',
-      component: PlaceholderView,
+      component: () => import('../features/statistics/views/StatisticsView.vue'),
       meta: {
         title: '监控统计',
-        description: '在线、报警与处理率统计在统计任务中交付，按角色数据范围过滤。',
+        description: '按角色数据范围查看今日车辆与报警指标、日期趋势、类型分布及车队聚合，处理率可复算。',
         area: 'monitoring',
         ticket: '19 有权限的监控统计',
       },
@@ -125,13 +123,11 @@ export const router = createRouter({
     {
       path: '/admin/alarm-rules',
       name: 'admin-alarm-rules',
-      component: PlaceholderView,
+      component: () => import('../features/alarm-rules/views/AlarmRuleView.vue'),
       meta: {
         title: '报警规则',
-        description: '全局默认与车队覆盖两级报警规则在报警任务中交付，仅管理员可维护。',
         area: 'admin',
         roles: ['ADMIN'] satisfies RoleCode[],
-        ticket: '12 可配置超速报警与持续事件',
       },
     },
     {
@@ -149,13 +145,17 @@ export const router = createRouter({
     {
       path: '/admin/audit',
       name: 'admin-audit',
-      component: PlaceholderView,
+      component: () => import('../features/audit/views/AuditListView.vue'),
+      meta: { area: 'admin', roles: ['ADMIN'] satisfies RoleCode[] },
+    },
+    {
+      path: '/admin/track-retention',
+      name: 'admin-track-retention',
+      component: () => import('../features/track-retention/views/TrackRetentionView.vue'),
       meta: {
-        title: '系统审计',
-        description: '登录、账号与授权变更审计的查询页面在审计任务中交付；本期已写入审计。',
+        title: '轨迹保留',
         area: 'admin',
         roles: ['ADMIN'] satisfies RoleCode[],
-        ticket: '21 管理员审计与运行记录查询',
       },
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -185,3 +185,5 @@ router.beforeEach(async (to) => {
   }
   return true
 })
+
+

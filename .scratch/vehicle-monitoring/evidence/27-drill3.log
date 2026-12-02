@@ -1,0 +1,108 @@
+=== 27 drill3 start 2026-12-02T03:13:08Z ===
+docker 29.1.3 compose 5.0.0-desktop.1
+network repo.maven.apache.org=000
+
+=== 0. 空卷部署 + seed + 模拟器（基线） ===
+#34 DONE 0.0s
+
+#35 [server] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image vms27d-web Built 
+ Image vms27d-server Built 
+ Container vms27d-server-1 Waiting 
+ Container vms27d-server-1 Healthy 
+ Container vms27d-web-1 Starting 
+ Container vms27d-web-1 Started 
+healthy after first deploy
+2026-12-02T11:13:41.678+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `vms`: << Empty Schema >>
+2026-12-02T11:13:48.861+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 14 migrations to schema `vms`, now at version v15 (execution time 00:06.724s)
+2026-12-02T11:14:08.349+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] com.vms.deploy.DemoSeedRunner            : 演示档案 seed 完成：车队 +1/=0，车辆 +3/=0，终端 +3/=0，车队历史 +3/=0，终端绑定 +3/=0，司机 +3/=0，司机关联 +3/=0
+run: id=22-20261202-111618-662-seed20261118 success=true
+terminal: no=99000000000000000001 status=OK reason= sent=41 acks=40 remaining=0
+terminal: no=99000000000000000002 status=OK reason= sent=41 acks=40 remaining=0
+terminal: no=99000000000000000003 status=OK reason= sent=41 acks=40 remaining=0
+baseline counts: fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25
+ Container vms27d-server-run-26bb99bb2c1e Creating 
+ Container vms27d-server-run-26bb99bb2c1e Created 
+baseline version: application.version=0.1.0-SNAPSHOT build.time=2026-12-02T02:37:16Z git.commit=ff4b991 
+baseline server image: ec34a8799a30f87eb446df1880ced8b7e1c5494c96d87397aeebdd1e488b8924
+tagged baseline images as :prev
+PASS  baseline track rows present expected=yes actual=yes
+
+=== 1. 备份（mysqldump --single-transaction） ===
+backup size=82971 sha256=860dc214105eb688548c8b8f77be2ffa490fa80c7767d6070eec5db135461ef2
+backup CREATE TABLE count=30
+
+=== 2. 真实升级：重建镜像（git.commit 带 -drill）并保留数据卷重建容器 ===
+
+#34 [web] resolving provenance for metadata file
+#34 DONE 0.0s
+
+#35 [server] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image vms27d-server Built 
+ Image vms27d-web Built 
+ Container vms27d-server-1 Waiting 
+ Container vms27d-server-1 Healthy 
+ Container vms27d-web-1 Starting 
+ Container vms27d-web-1 Started 
+healthy after upgrade
+ Container vms27d-server-run-1a748c1724ad Creating 
+ Container vms27d-server-run-1a748c1724ad Created 
+after upgrade version: application.version=0.1.0-SNAPSHOT build.time=2026-12-02T02:57:12Z git.commit=ff4b991-drill 
+after upgrade server image: c6640fbf7e6ec6c2d8cd749b0c0623f4ed7e7ac667e0cbf167b80e2ac7fa60fb (baseline ec34a8799a30f87eb446df1880ced8b7e1c5494c96d87397aeebdd1e488b8924)
+PASS  upgrade changed image expected=changed actual=changed
+PASS  upgrade version carries drill marker expected=yes actual=yes
+after upgrade counts: fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25
+PASS  upgrade keeps row counts expected=fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25 actual=fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25
+PASS  upgrade keeps admin login expected=yes actual=yes
+2026-12-02T11:17:28.880+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `vms`: 15
+2026-12-02T11:17:28.884+08:00  INFO 1 --- [vehicle-monitoring-system] [           main] o.f.core.internal.command.DbMigrate      : Schema `vms` is up to date. No migration necessary.
+
+=== 3. 回滚：:prev 镜像 tag 还原并重建 ===
+ Container vms27d-server-1 Waiting 
+ Container vms27d-server-1 Healthy 
+ Container vms27d-web-1 Starting 
+ Container vms27d-web-1 Started 
+healthy after rollback
+PASS  rollback restores baseline image expected=sha256:ec34a8799a30f87eb446df1880ced8b7e1c5494c96d87397aeebdd1e488b8924 actual=sha256:ec34a8799a30f87eb446df1880ced8b7e1c5494c96d87397aeebdd1e488b8924
+ Container vms27d-server-run-33dfead5a6e5 Creating 
+ Container vms27d-server-run-33dfead5a6e5 Created 
+after rollback version: application.version=0.1.0-SNAPSHOT build.time=2026-12-02T02:37:16Z git.commit=ff4b991 
+PASS  rollback version has no drill marker expected=yes actual=yes
+after rollback counts: fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=26
+FAIL  rollback keeps row counts expected=fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25 actual=fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=26
+PASS  rollback keeps admin login expected=yes actual=yes
+
+=== 4. 恢复：删除命名卷 → 空库启动 → 导入备份 ===
+ Network vms27d_vms Removing 
+ Volume vms27d_redis-data Removed 
+ Volume vms27d_mysql-data Removed 
+ Network vms27d_vms Removed 
+ Container vms27d-server-1 Healthy 
+ Container vms27d-web-1 Starting 
+ Container vms27d-web-1 Started 
+healthy after empty-db start
+empty-db counts: fleet=0,vehicle=0,terminal=0,driver=0,track=0,alarm=0,audit=1
+PASS  empty DB has no business rows expected=0 actual=0
+restored counts: fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25
+PASS  restore reproduces row counts expected=fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25 actual=fleet=1,vehicle=3,terminal=3,driver=3,track=102,alarm=3,audit=25
+PASS  restore keeps admin login expected=yes actual=yes
+flyway_ok=14 max_version=9
+
+=== 5. Redis 重启可用 ===
+ Container vms27d-redis-1 Restarting 
+ Container vms27d-redis-1 Started 
+redis ping=PONG
+
+=== 6. 清理本轮项目、命名卷、临时镜像 tag ===
+ Volume vms27d_redis-data Removing 
+ Volume vms27d_mysql-data Removed 
+ Volume vms27d_redis-data Removed 
+ Network vms27d_vms Removed 
+leftover containers: 
+leftover volumes: 
+leftover images: 
+=== 27 drill3 end 2026-12-02T03:19:14Z ===
+PASS=11
+FAIL=1

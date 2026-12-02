@@ -21,18 +21,21 @@ public class AuthController {
 
     private final AuthService authService;
     private final LoginRateLimiter loginRateLimiter;
+    private final ClientAddressResolver clientAddressResolver;
     private final SaTokenConfig saTokenConfig;
 
     public AuthController(AuthService authService, LoginRateLimiter loginRateLimiter,
-                          SaTokenConfig saTokenConfig) {
+                          ClientAddressResolver clientAddressResolver, SaTokenConfig saTokenConfig) {
         this.authService = authService;
         this.loginRateLimiter = loginRateLimiter;
+        this.clientAddressResolver = clientAddressResolver;
         this.saTokenConfig = saTokenConfig;
     }
 
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
-        String sourceIp = httpRequest.getRemoteAddr();
+        // 限速 key 与审计来源使用同一解析结果：只信任受控代理写入的客户端地址
+        String sourceIp = clientAddressResolver.resolve(httpRequest);
         UserAccount user;
         try (var permit = loginRateLimiter.acquire(sourceIp)) {
             try {
@@ -60,7 +63,7 @@ public class AuthController {
     public void logout(HttpServletRequest httpRequest) {
         var user = authService.currentUser();
         StpUtil.logout();
-        authService.auditLogout(user, httpRequest.getRemoteAddr());
+        authService.auditLogout(user, clientAddressResolver.resolve(httpRequest));
     }
 
     @PostMapping("/password")

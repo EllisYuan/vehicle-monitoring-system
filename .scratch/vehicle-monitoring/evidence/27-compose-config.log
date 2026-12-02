@@ -1,0 +1,152 @@
+name: vms
+services:
+  mysql:
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_DATABASE: vms
+      MYSQL_PASSWORD: replace-with-db-password
+      MYSQL_ROOT_PASSWORD: replace-with-strong-root-password
+      MYSQL_USER: replace-with-db-user
+      TZ: Asia/Shanghai
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent
+      timeout: 5s
+      interval: 10s
+      retries: 12
+      start_period: 1m0s
+    image: mysql:8.4.7
+    mem_limit: "805306368"
+    networks:
+      vms: null
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: mysql-data
+        target: /var/lib/mysql
+        volume: {}
+  redis:
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - redis-cli ping | grep -q PONG
+      timeout: 3s
+      interval: 10s
+      retries: 12
+      start_period: 20s
+    image: redis:8.4.0
+    mem_limit: "201326592"
+    networks:
+      vms: null
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: redis-data
+        target: /data
+        volume: {}
+  server:
+    build:
+      context: C:\Users\YuanS\Documents\paper\ja\vehicle-monitoring-system\.claude\worktrees\agent-a8bb91fb570a1fee7
+      dockerfile: server/Dockerfile
+      args:
+        GIT_COMMIT: unknown
+    depends_on:
+      mysql:
+        condition: service_healthy
+        required: true
+      redis:
+        condition: service_healthy
+        required: true
+    environment:
+      JAVA_OPTS: -XX:MaxRAMPercentage=75
+      TZ: Asia/Shanghai
+      VMS_BOOTSTRAP_ADMIN_PASSWORD: replace-with-strong-password
+      VMS_BOOTSTRAP_ADMIN_USERNAME: replace-with-admin-username
+      VMS_DB_PASSWORD: replace-with-db-password
+      VMS_DB_URL: jdbc:mysql://mysql:3306/vms?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false
+      VMS_DB_USERNAME: replace-with-db-user
+      VMS_REDIS_HOST: redis
+      VMS_REDIS_PORT: "6379"
+      VMS_SERVER_PORT: "8080"
+      VMS_TCP_BIND_ADDRESS: 0.0.0.0
+      VMS_TCP_PORT: "9000"
+      VMS_TRUST_FORWARDED_HEADERS: "true"
+      VMS_TRUSTED_PROXIES: 172.28.0.10/32
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'
+      timeout: 3s
+      interval: 10s
+      retries: 18
+      start_period: 1m0s
+    mem_limit: "805306368"
+    networks:
+      vms: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8080
+        published: "8080"
+        protocol: tcp
+      - mode: ingress
+        target: 9000
+        published: "9000"
+        protocol: tcp
+    restart: unless-stopped
+  web:
+    build:
+      context: C:\Users\YuanS\Documents\paper\ja\vehicle-monitoring-system\.claude\worktrees\agent-a8bb91fb570a1fee7\web
+      dockerfile: Dockerfile
+      args:
+        VITE_WMTS_ATTRIBUTION: 天地图 · 国家地理信息公共服务平台
+        VITE_WMTS_FORMAT: tiles
+        VITE_WMTS_KEY: ""
+        VITE_WMTS_LABEL_LAYER: cva
+        VITE_WMTS_LABEL_URL: ""
+        VITE_WMTS_MATRIX_SET: w
+        VITE_WMTS_ROAD_LAYER: vec
+        VITE_WMTS_ROAD_URL: ""
+        VITE_WMTS_STYLE: default
+    depends_on:
+      server:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q --spider http://127.0.0.1/healthz
+      timeout: 3s
+      interval: 10s
+      retries: 12
+      start_period: 15s
+    mem_limit: "67108864"
+    networks:
+      vms:
+        ipv4_address: 172.28.0.10
+    ports:
+      - mode: ingress
+        target: 80
+        published: "80"
+        protocol: tcp
+    restart: unless-stopped
+networks:
+  vms:
+    name: vms_vms
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+volumes:
+  mysql-data:
+    name: vms_mysql-data
+  redis-data:
+    name: vms_redis-data

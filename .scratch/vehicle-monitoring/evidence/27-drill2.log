@@ -1,0 +1,21 @@
+=== 27 drill2 start 2026-12-02T02:58:05Z ===
+docker 29.1.3 compose 5.0.0-desktop.1
+network: 000 (repo.maven.apache.org)
+
+=== 0. 基线 ===
+counts: fleet=2,vehicle=4,terminal=3,driver=4,track=102,alarm=1,audit=42
+ Container vms27c-server-run-998dfecb36b3 Creating 
+ Container vms27c-server-run-998dfecb36b3 Created 
+version: application.version=0.1.0-SNAPSHOT build.time=2026-12-02T02:37:16Z git.commit=ff4b991 
+server image: sha256:9c3c64369df693b03d97f4e3ab84f21cf55456c40d48478593d2a831d49cbecb
+
+=== 1. 备份（mysqldump --single-transaction） ===
+backup size=85142 bytes sha256=546fb9dcbf5afbe2014596c2f49a8e2313fab76ddda3773826424696b515e789
+backup CREATE TABLE count=30
+
+=== 2. 升级：同一镜像容器重建（镜像内容未变更；新镜像构建因外网不可达未执行） ===
+ Container vms27c-server-1 Starting 
+ Container vms27c-server-1 Started 
+ Container vms27c-server-1 Waiting 
+ Container vms27c-server-1 Error dependency server failed to start
+dependency failed to start: container vms27c-server-1 exited (137)

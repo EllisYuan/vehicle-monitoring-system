@@ -1,0 +1,20 @@
+# 构建上下文：只保留构建 server 与前端所需文件
+.git
+.github
+.claude
+.scratch
+docs
+**/target
+web/node_modules
+web/dist
+web/playwright-report
+web/test-results
+*.log
+.env
+.env.*
+!.env.example
+.idea
+.vscode
+*.iml
+.DS_Store
+Thumbs.db

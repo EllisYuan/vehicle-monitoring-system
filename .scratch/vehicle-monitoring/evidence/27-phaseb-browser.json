@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:18092/",
+  "title": "车辆监控系统",
+  "stream_status": "● 实时连接已建立",
+  "demo_vehicle_rows": 3,
+  "websockets": [
+    {
+      "url": "ws://127.0.0.1:18092/ws/monitor?ticket=<redacted>",
+      "closed": false
+    }
+  ],
+  "console_errors": [],
+  "captured_at": "2026-11-20T10:15:49.638Z"
+}
