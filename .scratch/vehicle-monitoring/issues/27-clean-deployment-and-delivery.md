@@ -107,7 +107,7 @@ Phase B 待执行：
 
 已完成：
 
-- **全量自动化回归**：`mvnw.cmd -B "-Dvms.browser-tests=true" test` → BUILD SUCCESS；server 243 项（Failures 0 / Errors 0 / Skipped 6）、protocol 27 项、simulator 27 项，Playwright 46 场景全部通过；无 Testcontainers 残留。Skipped 6 为 24/25 号性能与容量 harness 的显式开关跳过。
+- **全量自动化回归**：`mvnw.cmd -B "-Dvms.browser-tests=true" test` → BUILD SUCCESS；protocol 64 项、server 243 项（Failures 0 / Errors 0 / Skipped 6）、simulator 27 项，Playwright 46 场景全部通过；无 Testcontainers 残留。合并前修复后再跑一次：protocol 64 项、server 245 项（Failures 0 / Errors 0 / Skipped 6）、simulator 27 项，Playwright 46 场景通过。Skipped 6 为 24/25 号性能与容量 harness 的显式开关跳过。
 - **空卷部署与端到端**（独立项目 `vms27d`/`vms27c`，随机端口与凭证）：空库 14 个 migration 至 v15；非默认管理员；seed 首插/重复幂等；模拟器 3/3 终端 OK（41 sent/40 acks）。
 - **3.1 报警后轨迹点**：报警详情 `position` 与 `track_point` 同一 `gps_time` 值一致；但该点经抽稀后不在轨迹展示点中 → **FAIL**（见下）。
 - **3.2 司机历史**：改绑司机后报警快照仍为事件时司机；绑定区间按 `effective_from/effective_to` 可追溯。PASS。

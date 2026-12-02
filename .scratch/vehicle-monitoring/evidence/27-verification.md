@@ -237,13 +237,15 @@
 | 模块 | 结果 |
 | --- | --- |
 | server | `Tests run: 243, Failures: 0, Errors: 0, Skipped: 6`；BUILD SUCCESS，耗时 38 分 01 秒 |
-| protocol | `Tests run: 27, Failures: 0, Errors: 0, Skipped: 0` |
+| protocol | `Tests run: 64, Failures: 0, Errors: 0, Skipped: 0` |
 | simulator | `Tests run: 27, Failures: 0, Errors: 0, Skipped: 0` |
 | 浏览器（BrowserFlowTest 内 Playwright） | `46 passed (5.5m)`，覆盖登录、监控、轨迹回放、报警、围栏、指令、统计、导出、审计、保留期、中断恢复与权限 |
 
 Skipped 6 项为显式开关跳过的带宽/容量 harness：`HundredTerminalPerfHarnessTest`（1，需 `-Dvms.perf=true`）与 `TrackCapacityHarnessTest`（5，需 `-Dvms.capacity=true`），分别由 24、25 号票的独立证据覆盖，本轮不重复满规模运行。结束后无 Testcontainers/Ryuk 残留（`docker ps -a --filter name=testcontainers` 为空）。
 
 补充说明：回归期间非本任务的 `dsh` 容器（compose 项目 `dsh-local`）被系统停止（`Exited (137)`、`OOMKilled=false`）；本轮未对其执行任何停止操作。另观察到该宿主机可用内存仅约 0.4—1.6 GB，为消除内存干扰，本轮按用户授权临时停止 `vms-desktop-local` 四个容器并关闭 Chrome/ChatGPT，结束后已重新启动 `vms-desktop-local`。
+
+合并前最终回归（修复后，2026-12-02）：`mvnw.cmd -B "-Dvms.browser-tests=true" test` → BUILD SUCCESS，33 分 40 秒；protocol 64 项、server 245 项（Failures 0 / Errors 0 / Skipped 6）、simulator 27 项；Playwright `46 passed (5.3m)`；无 Testcontainers 残留（`27-final-full-suite.log`）。
 
 ### 8.2 空卷部署与端到端（补充复验前置）
 
