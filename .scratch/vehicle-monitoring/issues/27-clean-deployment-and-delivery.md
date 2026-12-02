@@ -117,7 +117,7 @@ Phase B 待执行：
 
 发现并修复：
 
-- 平台侧超速报警的触发点在 `track_point.alarm_flag` 上为 0，轨迹抽稀不为其设锚点，导致 AC22“关键点保留”在真实报警场景不成立。已采用方案①：`TrackQueryService` 增加窗口内报警时刻锚点（`start_time`/`last_time`/`recovered_at`，按 `fleet_id_at_event` 过滤，原始数据不改）；新增 `TrackQueryFlowTest` 用例，`TrackQueryFlowTest` 9/9 通过，端到端补充复验 `PASS=28 / FAIL=0`，浏览器回归 46 场景全通过（`27-track-anchor-test.log`、`27-supplement-rerun.log`、`27-anchor-browser.log`）。
+- 平台侧超速报警的触发点在 `track_point.alarm_flag` 上为 0，轨迹抽稀不为其设锚点，导致 AC22“关键点保留”在真实报警场景不成立。已采用方案①：`TrackQueryService` 增加窗口内报警锚点，将 `start_time`/`last_time`/`recovered_at` 映射到各时刻之前最近的轨迹点（与报警详情同口径，覆盖无同秒点的离线报警），按 `fleet_id_at_event` 过滤，原始数据不改；新增两个 `TrackQueryFlowTest` 用例，`TrackQueryFlowTest` 10/10 通过，端到端补充复验 `PASS=28 / FAIL=0`，浏览器回归 46 场景全通过（`27-track-anchor-test.log`、`27-supplement-rerun.log`、`27-anchor-browser.log`）。
 
 仍未执行 / 本票保持 blocked：
 

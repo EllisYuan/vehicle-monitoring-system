@@ -13,7 +13,6 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -121,30 +120,68 @@ public class TrackQueryService {
         args.add(from);
         args.add(to);
         String scopeWhere = FleetScopeSql.where("fleet_id_at_event", scope, args);
-        // 平台侧报警（超速、离线等）不在终端 alarm_flag 上体现，需按报警时刻补锚点，否则抽稀可能丢掉事件点
-        Set<LocalDateTime> alarmTimes = alarmTimes(vehicleId, from, to, scope);
+        // 平台侧报警（超速、离线等）不在终端 alarm_flag 上体现，需按报警关联点补锚点，否则抽稀可能丢掉事件点
+        List<LocalDateTime> alarmMoments = alarmMoments(vehicleId, from, to, scope);
         String sql = "SELECT gps_time, lng, lat, speed, direction, alarm_flag, locate_state FROM track_point PARTITION ("
                 + String.join(",", names) + ") WHERE vehicle_id = ? AND gps_time >= ? AND gps_time <= ? AND "
                 + scopeWhere + " ORDER BY gps_time, id";
-        return jdbc.query(sql, (rs, row) -> {
+        List<LoadedPoint> loaded = jdbc.query(sql, (rs, row) -> {
             BigDecimal lng = rs.getBigDecimal("lng");
             BigDecimal lat = rs.getBigDecimal("lat");
             String state = rs.getString("locate_state");
-            boolean valid = "VALID".equals(state) && lng != null && lat != null;
-            LocalDateTime gpsTime = rs.getObject("gps_time", LocalDateTime.class);
-            boolean eventRelated = rs.getLong("alarm_flag") != 0 || alarmTimes.contains(gpsTime);
-            return new RawPoint(gpsTime,
+            return new LoadedPoint(rs.getObject("gps_time", LocalDateTime.class),
                     lng == null ? null : lng.doubleValue(), lat == null ? null : lat.doubleValue(),
                     rs.getBigDecimal("speed").doubleValue(), rs.getInt("direction"),
-                    eventRelated, valid);
+                    rs.getLong("alarm_flag") != 0,
+                    "VALID".equals(state) && lng != null && lat != null);
         }, args.toArray());
+        Set<LocalDateTime> anchors = resolveAnchors(loaded, alarmMoments);
+        return loaded.stream().map(point -> new RawPoint(point.gpsTime(), point.lng(), point.lat(),
+                point.speedKph(), point.directionDeg(), point.terminalAlarm() || anchors.contains(point.gpsTime()),
+                point.valid())).toList();
     }
 
     /**
-     * 查询窗口内与车辆有交集报警的起始、最近与恢复时刻（截断到秒，与 track_point.gps_time 对齐）。
+     * 报警关联到轨迹点的口径与报警详情一致：取该时刻之前最近的一个点（离线报警的时刻来自通信超时，
+     * 通常没有同秒轨迹点）。只在已授权的窗口点集内取锚点，不额外读取其他车队数据。
+     */
+    private static Set<LocalDateTime> resolveAnchors(List<LoadedPoint> points, List<LocalDateTime> moments) {
+        if (points.isEmpty() || moments.isEmpty()) {
+            return Set.of();
+        }
+        Set<LocalDateTime> anchors = new HashSet<>();
+        for (LocalDateTime moment : moments) {
+            int index = lastIndexAtOrBefore(points, moment);
+            if (index >= 0) {
+                anchors.add(points.get(index).gpsTime());
+            }
+        }
+        return anchors;
+    }
+
+    /** points 按 gps_time 升序；返回不晚于 moment 的最后一个下标，none 表示 -1。 */
+    private static int lastIndexAtOrBefore(List<LoadedPoint> points, LocalDateTime moment) {
+        int low = 0;
+        int high = points.size() - 1;
+        int found = -1;
+        while (low <= high) {
+            int mid = (low + high) >>> 1;
+            if (points.get(mid).gpsTime().isAfter(moment)) {
+                high = mid - 1;
+            } else {
+                found = mid;
+                low = mid + 1;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * 查询窗口内与车辆有交集报警的起始、最近与恢复时刻。
      * 按事件发生时的车队归属过滤，不按当前绑定推断。
      */
-    private Set<LocalDateTime> alarmTimes(long vehicleId, LocalDateTime from, LocalDateTime to, FleetScope scope) {
+    private List<LocalDateTime> alarmMoments(long vehicleId, LocalDateTime from, LocalDateTime to,
+                                             FleetScope scope) {
         List<Object> args = new ArrayList<>();
         args.add(vehicleId);
         String scopeWhere = FleetScopeSql.where("fleet_id_at_event", scope, args);
@@ -152,23 +189,19 @@ public class TrackQueryService {
         args.add(from);
         String sql = "SELECT start_time, last_time, recovered_at FROM alarm WHERE vehicle_id = ? AND "
                 + scopeWhere + " AND start_time <= ? AND COALESCE(recovered_at, last_time) >= ?";
-        Set<LocalDateTime> times = new HashSet<>();
+        List<LocalDateTime> moments = new ArrayList<>();
         jdbc.query(sql, rs -> {
-            addAlarmTime(times, rs.getObject("start_time", LocalDateTime.class), from, to);
-            addAlarmTime(times, rs.getObject("last_time", LocalDateTime.class), from, to);
-            addAlarmTime(times, rs.getObject("recovered_at", LocalDateTime.class), from, to);
+            addAlarmMoment(moments, rs.getObject("start_time", LocalDateTime.class), from, to);
+            addAlarmMoment(moments, rs.getObject("last_time", LocalDateTime.class), from, to);
+            addAlarmMoment(moments, rs.getObject("recovered_at", LocalDateTime.class), from, to);
         }, args.toArray());
-        return times;
+        return moments;
     }
 
-    private static void addAlarmTime(Set<LocalDateTime> times, LocalDateTime value,
-                                     LocalDateTime from, LocalDateTime to) {
-        if (value == null) {
-            return;
-        }
-        LocalDateTime second = value.truncatedTo(ChronoUnit.SECONDS);
-        if (!second.isBefore(from) && !second.isAfter(to)) {
-            times.add(second);
+    private static void addAlarmMoment(List<LocalDateTime> moments, LocalDateTime value,
+                                       LocalDateTime from, LocalDateTime to) {
+        if (value != null && !value.isBefore(from) && !value.isAfter(to)) {
+            moments.add(value);
         }
     }
 
@@ -354,6 +387,9 @@ public class TrackQueryService {
     private static OffsetDateTime offset(LocalDateTime value) {
         return value.atZone(ClockConfig.BUSINESS_ZONE).toOffsetDateTime();
     }
+
+    private record LoadedPoint(LocalDateTime gpsTime, Double lng, Double lat, double speedKph,
+                               int directionDeg, boolean terminalAlarm, boolean valid) { }
 
     private record RawPoint(LocalDateTime gpsTime, Double lng, Double lat, double speedKph,
                             int directionDeg, boolean eventRelated, boolean valid) { }

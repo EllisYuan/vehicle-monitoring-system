@@ -1,4 +1,4 @@
-PASS  alarm position 2026-12-02T11:56:46+08:00 matches track point lng=116.397395 lat=39.908209 speed=99.0
+PASS  alarm position 2026-12-02T15:10:01+08:00 matches track point lng=116.397395 lat=39.908209 speed=99.0
 PASS  alarm driver snapshot is seeded driver 1  expected=1 actual=1
 PASS  alarm driver snapshot unchanged after rebind  expected=1 actual=1
 PASS  monitor sees whole enterprise  expected=4 actual=4

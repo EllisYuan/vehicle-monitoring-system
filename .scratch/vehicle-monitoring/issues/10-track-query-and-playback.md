@@ -49,4 +49,4 @@ Blocked by: 08
 ## Comments
 
 - 2026-12-02（27 号补充复验）：真实平台侧超速报警场景下，报警触发点（`alarm.start_time` 对应 `track_point`，其 `alarm_flag=0`）经抽稀后**未出现在轨迹展示点**中，报警详情与原始 `track_point` 一致。本票 Answer 预留“真实报警数据在 12/27 复验”的项据此判定为不通过。
-- 2026-12-02（修复）：已在 `TrackQueryService` 增加窗口内报警时刻锚点（`start_time`/`last_time`/`recovered_at`，按 `fleet_id_at_event` 过滤，原始数据不改），新增 `TrackQueryFlowTest.simplificationKeepsPlatformAlarmStartPointEvenWithoutTerminalAlarmFlag`；`TrackQueryFlowTest` 9/9 通过，端到端补充复验 `PASS=28 / FAIL=0`，该复验项转为通过。证据见 [27-verification.md §8.7](../evidence/27-verification.md)。
+- 2026-12-02（修复）：已在 `TrackQueryService` 增加窗口内报警锚点，将 `start_time`/`last_time`/`recovered_at` 映射到各时刻之前最近的轨迹点（与报警详情同口径，覆盖离线报警无同秒点的情况），按 `fleet_id_at_event` 过滤，原始数据不改；新增 `TrackQueryFlowTest` 两个用例（同秒匹配、此前最近点）；`TrackQueryFlowTest` 10/10 通过，端到端补充复验 `PASS=28 / FAIL=0`，该复验项转为通过。证据见 [27-verification.md §8.7](../evidence/27-verification.md)。

@@ -208,6 +208,28 @@ class TrackQueryFlowTest {
     }
 
     @Test
+    void simplificationKeepsLatestPointBeforeAlarmMomentWhenNoSameSecondPointExists() throws Exception {
+        String admin = login(ADMIN_NAME, ADMIN_PASSWORD);
+        Bound bound = boundVehicle(admin);
+        LocalDate day = businessToday().minusDays(1);
+        // 离线报警的时刻来自通信超时，没有同秒轨迹点；关联点是该时刻之前最近的点（段内中间位置）
+        insertPoints(bound, day.atTime(12, 0, 0), 4, 0L);
+        insertPoint(bound, day.atTime(12, 0, 10), 121.500004, 31.600004);
+        insertPoint(bound, day.atTime(12, 0, 20), 121.500005, 31.600005);
+        insertPlatformAlarm(bound, day.atTime(12, 0, 7));
+
+        JsonNode view = read(admin, bound.vehicleId(), day.atTime(12, 0), day.atTime(12, 5));
+
+        assertThat(view.path("rawPointCount").asInt()).isEqualTo(6);
+        assertThat(view.path("displayPointCount").asInt()).isEqualTo(3);
+        JsonNode points = view.path("segments").get(0).path("points");
+        assertThat(points.get(1).path("eventRelated").asBoolean()).isTrue();
+        assertThat(points.get(1).path("gpsTime").asText())
+                .isEqualTo(day.atTime(12, 0, 3).atZone(ClockConfig.BUSINESS_ZONE).toOffsetDateTime()
+                        .format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+    }
+
+    @Test
     void simplificationKeepsEventRelatedPointOnStraightLine() throws Exception {
         String admin = login(ADMIN_NAME, ADMIN_PASSWORD);
         Bound bound = boundVehicle(admin);

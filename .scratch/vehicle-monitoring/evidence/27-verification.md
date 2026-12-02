@@ -301,18 +301,21 @@ Skipped 6 项为显式开关跳过的带宽/容量 harness：`HundredTerminalPer
 | 默认口径 100 终端重复测量（AC32 的 AC6） | 宿主内存不足，由 24 号记录 |
 
 
-### 8.7 修复：轨迹抽稀保留平台侧报警时刻点
+### 8.7 修复：轨迹抽稀保留平台侧报警关联点
 
-问题见 §8.4：平台侧报警（超速等）不在终端 `alarm_flag` 上体现，抽稀不为其设锚点。
+问题见 §8.4：平台侧报警（超速、离线等）不在终端 `alarm_flag` 上体现，抽稀不为其设锚点。
 
 改动（`server/src/main/java/com/vms/track/TrackQueryService.java`）：
 
-- 新增 `alarmTimes(vehicleId, from, to, scope)`：查询窗口内与车辆有交集的报警，取 `start_time`、`last_time`、`recovered_at`，截断到秒（与 `track_point.gps_time` 精度对齐）；按 `fleet_id_at_event` 应用既有的 `FleetScopeSql`，不按当前绑定推断归属。
-- `load` 中将 `eventRelated` 判定改为 `alarm_flag != 0 || alarmTimes.contains(gpsTime)`。
+- 新增 `alarmMoments(vehicleId, from, to, scope)`：查询窗口内与车辆有交集的报警，取 `start_time`、`last_time`、`recovered_at`；按 `fleet_id_at_event` 应用既有 `FleetScopeSql`，不按当前绑定推断归属。
+- 新增 `resolveAnchors`：把每个报警时刻映射到"该时刻之前最近的一个轨迹点"，与报警详情 `AlarmQueryService.position`（`gps_time <= start_time` 的最近点）口径一致。离线报警的时刻来自通信超时，通常没有同秒轨迹点，只匹配同秒会漏掉关联点。
+- `load` 先读取窗口点集，再据此计算锚点；`eventRelated = terminal alarm_flag != 0 || 命中锚点`。锚点只在已授权窗口点集内选取，不额外读取其他车队数据。
 - 不改原始数据、不改抽稀算法、不改接口结构；必要点超过 2000 时仍按原有 `TRACK_TOO_DENSE` 要求缩小范围。
 
 验证：
 
-- `TrackQueryFlowTest`：新增 `simplificationKeepsPlatformAlarmStartPointEvenWithoutTerminalAlarmFlag`（平台报警、`alarm_flag=0`、4 点抽稀为 3 点且报警时刻点保留）。命令 `mvnw.cmd -B -pl server -am -Dtest=TrackQueryFlowTest -Dsurefire.failIfNoSpecifiedTests=false test` → `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0`，BUILD SUCCESS（`27-track-anchor-test.log`）。
-- 端到端复验：以修复后代码重建镜像并重新执行 `27-supplement.sh`（独立项目、空卷、随机凭证）→ `PASS=28 / FAIL=0`，3.1 输出 `PASS alarm position ... matches track point`，轨迹展示点由 8 增至 13（`27-supplement-rerun.log`、`27-supplement-api.log`）。
-- 浏览器回归：`BrowserFlowTest`（46 个 Playwright 场景）`Tests run: 1, Failures: 0`，`46 passed (7.0m)`，BUILD SUCCESS（`27-anchor-browser.log`）。
+- `TrackQueryFlowTest` 新增两个用例：`simplificationKeepsPlatformAlarmStartPointEvenWithoutTerminalAlarmFlag`（同秒匹配、`alarm_flag=0`）与 `simplificationKeepsLatestPointBeforeAlarmMomentWhenNoSameSecondPointExists`（无同秒点，锚定此前最近点）。命令 `mvnw.cmd -B -pl server -am -Dtest=TrackQueryFlowTest -Dsurefire.failIfNoSpecifiedTests=false test` → `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0`，BUILD SUCCESS（`27-track-anchor-test.log`）。
+- 端到端复验：以修复后代码重建镜像并重新执行 `27-supplement.sh`（独立项目、空卷、随机凭证）→ `PASS=28 / FAIL=0`，3.1 输出 `PASS alarm position ... matches track point`（`27-supplement-rerun.log`、`27-supplement-api.log`）。
+- 浏览器回归：`BrowserFlowTest`（46 个 Playwright 场景）`Tests run: 1, Failures: 0`，`46 passed (5.4m)`，BUILD SUCCESS（`27-anchor-browser.log`）。
+
+覆盖边界（如实记录）：用例与端到端只验证了 `start_time` 有对应点的超速报警与"无同秒点时锚定此前最近点"两类；`last_time`、`recovered_at`、EVENT 类报警与跨团历史锚点由同一代码路径处理，未逐类单独测试。轨迹查询新增一次按车辆窗口的报警扫描，历史数据规模下的成本未实测。
